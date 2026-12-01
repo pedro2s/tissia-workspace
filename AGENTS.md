@@ -84,7 +84,6 @@ Ele consolida as diretrizes dos dois projetos ativos (**PEP** e **tissia-ia**), 
 É **TERMINANTEMENTE PROIBIDO** editar, criar, mover ou deletar qualquer arquivo dentro de:
 - `referencias/tiss/` (`/home/pedro/dev/pedro/tiss`)
 - `referencias/tissia-ai-tunning/` (`/home/pedro/dev/pedro/tissia-ai-tunning`)
-- `referencias/pep-medscribe-api-legado/` (`/home/pedro/dev/pedro/pep-medscribe-api`)
 - `projetos/tissia-ai/.docs/`
 
 Use esses diretórios **exclusivamente para leitura e consulta** de padrões XML/XSD TISS, regras ANS, tabelas TUSS oficiais, scripts de ingestão ou histórico executivo.

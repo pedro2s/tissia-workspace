@@ -29,7 +29,6 @@ Mapa de Conteúdo (_Map of Content_) central do Workspace Unificado Tissia — *
 - **Referências Somente Leitura (`Read-Only`):**
   - `referencias/tiss` — Biblioteca Python/MCP/CLI e schemas oficiais TISS/ANS
   - `referencias/tissia-ai-tunning` — Tabelas brutas TUSS/ANS e XSDs TISS v4.03.00
-  - `referencias/pep-medscribe-api-legado` — API NestJS legada pré-monorepo
 - **Orquestração:** Arquivo mestre `AGENTS.md` na raiz do workspace.
 
 ---
