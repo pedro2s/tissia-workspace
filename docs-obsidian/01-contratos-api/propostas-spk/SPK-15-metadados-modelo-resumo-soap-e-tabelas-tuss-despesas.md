@@ -60,7 +60,7 @@ Adicionar o objeto opcional/aditivo `metadados_ia` nas respostas de:
 - `POST /v1/guias/analisar` (`AnalisarGuiaResponse`)
 - `POST /v1/guias/sugerir` ([[SPK-14-sugestao-de-codigos-e-indicacao-a-partir-da-evolucao|SPK-14]])
 - `POST /v1/consultas/estruturar` (`EstruturarResponse`)
-- `POST /v1/glosas/recurso/sugerir` (`GerarRecursoResponse`)
+- `POST /v1/glosas/recurso` (`GerarRecursoResponse`)
 - `POST /v1/consultas/resumo-paciente` (seção 3.2 abaixo)
 
 ```json
@@ -151,7 +151,7 @@ Novo endpoint síncrono e aditivo em `app/api/consultas.py`, para gerar uma suge
 ```
 
 - **Comportamento em falha/timeout do LLM:** retorna `200 OK` com `degradado: true`, `texto: ""`, `orientacoes_chave: []`, `sinais_alerta: []`, `metadados_ia: { modelo: "deterministico", versao_modelo: "fallback-v1", versao_prompt: "sem-ia", provedor: "local" }`. Nunca retorna `5xx`.
-- **Feedback humano opcional (aditivo):** `POST /v1/consultas/resumos/{resumo_id}/feedback` com `{ acao: "aceito" | "editado" | "rejeitado", texto_final?: string }` para mensurar taxa de aceite e qualidade clínica.
+- **Feedback humano opcional (aditivo, ainda não implementado):** `POST /v1/consultas/resumos/{resumo_id}/feedback` com `{ acao: "aceito" | "editado" | "rejeitado", texto_final?: string }` para mensurar taxa de aceite e qualidade clínica.
 - **Latência-alvo:** `p95 <= 4 s` (PEP chama com timeout de `6 s`, [[ADR-PEP-0005-spike-adapter|ADR-PEP-0005]]).
 
 ---
@@ -236,10 +236,10 @@ flowchart LR
 ## 6. Critérios de Aceite e Verificação
 
 - [x] **Snapshot OpenAPI:** `projetos/tissia-ia/tests/snapshots/openapi_v1.json` atualizado de forma 100% aditiva, sem breaking changes nos schemas existentes.
-- [x] **Metadados CFM:** testes automatizados confirmam presença e formato de `metadados_ia` em `/v1/guias/analisar`, `/v1/consultas/estruturar`, `/v1/glosas/recurso` (`/sugerir`) e `/v1/consultas/resumo-paciente` (tanto no caminho `vertex_ai` quanto em degradação `local`).
+- [x] **Metadados CFM:** testes automatizados confirmam presença e formato de `metadados_ia` em `/v1/guias/analisar`, `/v1/consultas/estruturar`, `/v1/glosas/recurso` e `/v1/consultas/resumo-paciente` (tanto no caminho `vertex_ai` quanto em degradação `local`).
 - [x] **Resumo SOAP:** `POST /v1/consultas/resumo-paciente` aceita particular e convênio (sem `operadora`), aplica `app/pii.py`, rejeita campos extras com `422`, e retorna `200 OK` com `degradado: true` quando o LLM falha ou excede timeout.
 - [x] **Tabelas TUSS 18/19/20 e Vigência:** `GET /v1/catalogos/tuss?tabela=19` e `tabela=20` retornam itens reais carregados de `data/` (SHA-256 verificado no `MANIFEST.yaml`); `GET /v1/catalogos/tuss/{codigo}?data_referencia=...&incluir_nao_vigentes=true` distingue corretamente código vigente de código encerrado na data de execução.
-- [ ] **Particular na SPK-14:** `POST /v1/guias/sugerir` sem campo `operadora` retorna `sugestao_id`, `metadados_ia`, CIDs, TUSS e indicação clínica sem criar registro em `analises` *(escopo da [[SPK-14-sugestao-de-codigos-e-indicacao-a-partir-da-evolucao|SPK-14]])*.
+- [x] **Particular na SPK-14:** `POST /v1/guias/sugerir` sem campo `operadora` retorna `sugestao_id`, `metadados_ia`, CIDs, TUSS e indicação clínica sem criar registro em `analises` *(escopo da [[SPK-14-sugestao-de-codigos-e-indicacao-a-partir-da-evolucao|SPK-14]])*.
 - [x] **Zero PII em logs:** suíte de testes de privacidade valida que nenhum texto de `soap`, nome ou CPF aparece nos logs estruturados da `tissia-ia`.
 
 ---

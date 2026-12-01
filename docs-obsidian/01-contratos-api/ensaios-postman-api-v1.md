@@ -16,6 +16,8 @@ origem: tissia-ai/docs/ensaios_postman.md
 # Tissia IA — Caderno de Ensaios e Cenários Reais para Testes no Postman (`v1`)
 
 > **Objetivo:** Fornecer uma coleção completa de cenários clínicos, regulatórios e financeiros próximos da rotina real de clínicas e operadoras para ensaiar e demonstrar todos os endpoints da API `v1` no **Postman** (ou Insomnia).
+>
+> **Escopo atual:** este caderno cobre o fluxo principal (análise de guia, feedback, desfechos, ingestão XML, contratos e guias esquecidas). As rotas aditivas mais recentes — `SPK-01` (clínicas/flags/indicadores), `SPK-02` (recurso de glosa), `SPK-03` (jobs/webhooks), `SPK-05` (uso/chaves), `SPK-09`/`13`/`15` (catálogos e vigência), `SPK-14` (`/v1/guias/sugerir`) e as rotas de Scribe/resumo/documentos — estão especificadas em [[manual-integracao-tissia-ia-v1|Manual de Integração da API v1]], que é a fonte canônica do contrato. Ao adicionar novos cenários aqui, valide-os contra o snapshot `tests/snapshots/openapi_v1.json`.
 
 ---
 

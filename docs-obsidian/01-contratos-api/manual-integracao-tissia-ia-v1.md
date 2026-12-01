@@ -60,7 +60,7 @@ Seu objetivo é atuar de forma preventiva antes do envio do faturamento às oper
 
 - **Gatilho de chamada:** recomenda-se acionar `POST /v1/guias/analisar` no momento em que o médico encerra o atendimento com solicitação de exames/procedimentos ou quando a pessoa faturista realiza a conferência da guia antes da geração do lote XML TISS.
 - **Timeout HTTP recomendado no cliente:** **6 segundos**.
-- **Continuidade operacional garantida (Modo Degradado):** o Tissia IA foi desenhado para nunca bloquear o fluxo de atendimento ou faturamento da clínica. Caso os motores de análise de texto clínico excedam o orçamento interno de tempo (4 segundos) ou enfrentem instabilidade momentânea, a API **não retorna erro 5xx**: ela responde `200 OK` com o indicador `"degradado": true`, entregando integralmente todas as validações de regras TISS/ANS, regras da operadora, regras contratuais e o score preditivo de risco.
+- **Continuidade operacional garantida (Modo Degradado):** o Tissia IA foi desenhado para nunca bloquear o fluxo de atendimento ou faturamento da clínica. Caso os motores de análise de texto clínico excedam o orçamento interno de tempo (configurável por `IA_TIMEOUT_S`, padrão de **10 segundos**) ou enfrentem instabilidade momentânea, a API **não retorna erro 5xx**: ela responde `200 OK` com o indicador `"degradado": true`, entregando integralmente todas as validações de regras TISS/ANS, regras da operadora, regras contratuais e o score preditivo de risco. Como o cliente usa timeout de **6 segundos**, recomenda-se que ele trate o estouro localmente (seguir sem alertas) sem esperar a resposta completa.
 
 ### 2.3 Privacidade, Proteção de Dados (LGPD) e Validação Estrita de Schema
 
@@ -96,7 +96,7 @@ Para facilitar a adoção gradual e a aferição de resultados financeiros nas c
 
 ### 4.1 Headers Obrigatórios e Opcionais
 
-Todas as chamadas aos endpoints `/v1/*` devem trafegar sob HTTPS (limite máximo de corpo de requisição de **64 KB** nas rotas clínicas `POST /v1/guias/analisar` e `POST /v1/glosas/recurso`) e incluir a chave de API do integrador no cabeçalho `Authorization`:
+Todas as chamadas aos endpoints `/v1/*` devem trafegar sob HTTPS e incluir a chave de API do integrador no cabeçalho `Authorization`. O limite máximo de corpo de requisição de **64 KB** vale para as rotas clínicas `POST /v1/guias/analisar`, `POST /v1/guias/sugerir`, `POST /v1/glosas/recurso`, `POST /v1/consultas/resumo-paciente` e `POST /v1/consultas/sugerir-documentos` (`413 Content Too Large`). As rotas de Scribe (`POST /v1/consultas/transcrever` e `POST /v1/consultas/estruturar`) têm limites próprios por campo (áudio Base64 até 6.000.000 caracteres e transcrição até 2.000 segmentos):
 
 ```http
 Authorization: Bearer tsk_live_<chave_do_integrador>
@@ -188,6 +188,8 @@ Sempre envie o identificador interno da guia no campo `guia_ref`. Quando o usuá
 
 #### Exemplo de Response (`200 OK`)
 
+> **Nota:** `origem_ia` pode vir `null` quando nenhuma etapa de IA foi executada (apenas o motor determinístico). `metadados_ia` é sempre retornado, inclusive no fallback local (`provedor: "local"`, `modelo: "deterministico"`).
+
 ```json
 {
   "analise_id": "8f14e45f-ceea-467f-a8c9-3189f4e2109b",
@@ -199,6 +201,12 @@ Sempre envie o identificador interno da guia no campo `guia_ref`. Quando o usuá
     "decisor": "llm",
     "extracao": "llm",
     "justificativa": "llm"
+  },
+  "metadados_ia": {
+    "modelo": "gemini-3.5-flash",
+    "versao_modelo": "gemini-3.5-flash",
+    "versao_prompt": "justificativa_sadt@<hash-do-prompt>",
+    "provedor": "vertex_ai"
   },
   "alertas": [
     {
@@ -627,10 +635,10 @@ Sem IA: `200 OK` com `degradado: true`, `provedor: "local"` e apenas o `pedido_e
 
 ### 5.11.1 Resumo para o Paciente via SOAP e Metadados de Governança IA (`POST /v1/consultas/resumo-paciente` — SPK-15)
 
-- **Metadados de Governança IA (`metadados_ia`):** as respostas de `POST /v1/guias/analisar`, `POST /v1/consultas/estruturar`, `POST /v1/glosas/recurso` (`/v1/glosas/recurso/sugerir`) e `POST /v1/consultas/resumo-paciente` incluem de forma aditiva o objeto `metadados_ia`: `{ "modelo": string, "versao_modelo": string, "versao_prompt": string, "provedor": "vertex_ai" | "local" }`.
+- **Metadados de Governança IA (`metadados_ia`):** as respostas de `POST /v1/guias/analisar`, `POST /v1/guias/sugerir`, `POST /v1/consultas/estruturar`, `POST /v1/glosas/recurso` e `POST /v1/consultas/resumo-paciente` incluem de forma aditiva o objeto `metadados_ia`: `{ "modelo": string, "versao_modelo": string, "versao_prompt": string, "provedor": "vertex_ai" | "local" }`. Em `/v1/consultas/sugerir-documentos` o objeto também é retornado (`metadados_ia`).
 - **`POST /v1/consultas/resumo-paciente`:** gera sugestão de resumo em linguagem simples para o paciente a partir da evolução SOAP já estruturada (sem exigir Escuta Ambiental nem `operadora`, suportando atendimentos particulares e convênios).
-  - Request (`extra="forbid"`): `clinica_ref` (`string`, 1–128 chars), `atendimento_ref` (`string`, 1–128 chars), `paciente` (`{ "ref", "sexo": "M"|"F"|"I", "idade": 0..130 } | null`), `especialidade` (`string | null`), `soap` (`{ "subjetivo"?, "objetivo"?, "avaliacao"?, "plano"? }`, ao menos 1 seção com ≥ 10 chars, até 10.000 chars por seção) e `opcoes` (`{ "nivel_leitura"?: "simples" | "padrao", "incluir_sinais_alerta"?: boolean, "limite_caracteres"?: 200..3000 }`).
-  - Response (`200 OK`): `{ "resumo_id": uuid, "versao_bases": string, "degradado": boolean, "origem_ia": "llm" | "local", "metadados_ia": MetadadosIA, "texto": string, "orientacoes": string[], "sinais_alerta": string[], "aviso_legal": string }`. Todo texto do `soap` passa pelo scrubber `app/pii.py` antes da chamada ao LLM; falha ou indisponibilidade do provedor responde `200 OK` com `degradado: true` e `provedor: "local"`.
+  - Request (`extra="forbid"`): `clinica_ref` (`string`, 1–128 chars), `atendimento_ref` (`string | null`, até 128 chars — opcional), `paciente` (`{ "ref", "sexo": "M"|"F"|"I", "idade": 0..130 } | null`), `especialidade` (`string | null`), `soap` (`{ "subjetivo"?, "objetivo"?, "avaliacao"?, "plano"? }`, ao menos 1 seção não vazia, até 20.000 chars por seção e soma total ≤ 20.000 chars) e `opcoes` (`{ "nivel_leitura"?: "simples" | "padrao" (padrão "simples"), "incluir_sinais_alerta"?: boolean (padrão true), "limite_caracteres"?: 200..5000 (padrão 1500) }`).
+  - Response (`200 OK`): `{ "resumo_id": uuid, "versao_bases": string, "degradado": boolean, "texto": string, "orientacoes_chave": string[], "sinais_alerta": string[], "metadados_ia": MetadadosIA, "aviso_legal": string }`. Não há campo `origem_ia`: a origem (`vertex_ai`/`local`) vem em `metadados_ia.provedor`. O `aviso_legal` usa a variante de entrega ao paciente. Todo texto do `soap` passa pelo scrubber `app/pii.py` antes da chamada ao LLM; falha ou indisponibilidade do provedor responde `200 OK` com `degradado: true`, `texto: ""` e `metadados_ia.provedor: "local"` (`modelo: "deterministico"`).
 
 ### 5.12 Clínicas, Flags, Política do Integrador e Indicadores (`SPK-01`)
 
@@ -641,7 +649,7 @@ Gerencia o cadastro lógico de clínicas/unidades, feature flags, política do i
   - Response (`200 OK`): `{ "clinica_ref", "nome", "ativa", "flags": { "modo", "gerar_justificativa", "sugerir_codigos", "decisor", "guardar_entrada_para_avaliacao" }, "aceite_contratual_ref", "atualizado_em" }`.
 - **`GET /v1/clinicas/{clinica_ref}`** — Retorna a clínica e suas flags efetivas (`404 clinica_nao_encontrada` se ausente).
 - **`GET /v1/clinicas?cursor=<str>&limite=100`** — Lista paginada (`limite` de `1` a `100`): `{ "itens": [ClinicaResponse...], "proximo_cursor": string | null }`.
-- **`DELETE /v1/clinicas/{clinica_ref}`** *(escopo `admin`)* — Desativa logicamente (`ativa = false`); análises subsequentes passam a retornar `404`.
+- **`DELETE /v1/clinicas/{clinica_ref}`** *(escopo `admin`)* — Desativa logicamente (`ativa = false`); análises subsequentes passam a retornar `404`. Resposta `200 OK` com o mesmo `ClinicaResponse` (`ativa: false`); `404 clinica_nao_encontrada` se ausente.
 - **`GET /v1/clinicas/{clinica_ref}/indicadores?de=YYYY-MM-DD&ate=YYYY-MM-DD`** — Indicadores agregados no período inclusivo (`ate < de` → `422`): `{ "periodo": { "de", "ate" }, "analises", "degradadas", "por_risco": { "alto", "medio", "baixo" }, "feedback": { "aceito", "editado", "rejeitado" }, "desfechos": { "pago", "glosado_parcial", "glosado_total", "valor_glosado" }, "glosas_sinalizadas_previamente": { "quantidade", "valor" }, "versao_bases_atual" }`.
 - **`PUT /v1/integrador/configuracao`** *(escopo `admin`)* — Atualiza a política padrão do integrador (`extra="forbid"`): `{ "exigir_clinica_cadastrada"?: boolean | null, "modo_padrao"?: "sombra" | "visivel" | null }` → retorna a política efetiva (`200 OK`).
 
@@ -651,7 +659,7 @@ Gera argumentos de recurso de glosa ancorados em evidências literais da evoluç
 
 - **`POST /v1/glosas/recurso`** *(limite de corpo: 64 KB)*:
   - Request (`extra="forbid"`): `clinica_ref` (`string`, 1–128 chars), `analise_id` (`uuid | null`), `guia_ref` (`string | null`, até 128 chars), `operadora` (`{ "registro_ans": string (1–20) }`), `itens_glosados` (1 a 50 itens; `extra="forbid"`: `{ "codigo_tuss" (1–32), "valor_glosado" (>= 0), "codigo_glosa_tuss" (até 32 \| null), "motivo_glosa_texto" (1–2.000) }`), `evolucao_clinica` (`string`, 1–20.000 chars), `documentos_anexos` (`string[]`, até 30 rótulos) e `limite_caracteres` (`integer`, `100..5000`, padrão `2000`).
-  - Response (`200 OK`): `{ "recurso_id", "versao_bases", "degradado", "aviso_legal", "itens": [{ "codigo_tuss", "argumento": { "texto", "gerada_por_ia" } \| null, "evidencias": [{ "trecho", "origem": "evolucao" \| "anexo" }], "criterios_nao_documentados": [{ "texto", "orientacao" }], "chance_reversao": number \| null, "base_historica": { "recursos_similares", "aceitos" } }] }`. (`chance_reversao` é `null` quando `recursos_similares < 10`; `404 analise_nao_encontrada` se `analise_id` não pertencer ao integrador.)
+  - Response (`200 OK`): `{ "recurso_id", "versao_bases", "degradado", "metadados_ia", "aviso_legal", "itens": [{ "codigo_tuss", "argumento": { "texto", "gerada_por_ia" } \| null, "evidencias": [{ "trecho", "origem": "evolucao" \| "anexo" }], "criterios_nao_documentados": [{ "texto", "orientacao" }], "chance_reversao": number \| null, "base_historica": { "recursos_similares", "aceitos" } }] }`. (`chance_reversao` é `null` quando `recursos_similares < 10`; `404 analise_nao_encontrada` se `analise_id` não pertencer ao integrador.)
 - **`POST /v1/glosas/recurso/{recurso_id}/desfecho`** (`204 No Content`):
   - Request (`extra="forbid"`): `status` (`"revertido_total" | "revertido_parcial" | "mantido"`), `valor_recuperado` (`number >= 0`, padrão `0.00`), `codigo_tuss` (`string | null`), `codigo_glosa_tuss` (`string | null`).
 - **`POST /v1/glosas/recurso/{recurso_id}/feedback`** (`204 No Content`):
@@ -686,6 +694,7 @@ Rotas de autoatendimento e medição de cota para integradores (exigem chave com
 
 - **`GET /v1/auth/verificar`** *(autenticado)* — Valida a chave `Authorization: Bearer tsk_*` e retorna `{ "integrador_id", "nome", "ativo" }`.
 - **`GET /healthz`** *(público, sem autenticação)* — Probe de disponibilidade e versão das bases → `{ "status": "ok", "versao_app", "versao_bases" }`.
+- **`GET /readyz`** *(público, sem autenticação)* — Probe de prontidão que verifica conectividade com o PostgreSQL (`SELECT 1`) → `200 OK` com `{ "status": "ok" }`; se o banco estiver indisponível, `503 Service Unavailable` com `{ "status": "indisponivel" }`.
 
 ### 5.17 Sugestão Proativa a partir da Evolução (`SPK-14`)
 
@@ -697,13 +706,14 @@ Permite sugerir CID-10, procedimentos TUSS e indicação clínica (Campo 23) dir
   - **Nota (`SPK-14 v2`):** `procedimentos[].tipo` distingue procedimento realizado no ato vs. solicitado; `procedimentos[].dut_resumo` é populado deterministicamente a partir de `bases.dut_por_tuss` (sem chamada extra ao LLM) **somente** quando `operadora` estiver informada (permanece `null` em atendimento particular).
 - **`POST /v1/guias/sugerir/{sugestao_id}/feedback`** (`204 No Content`)
   - Request (`extra="forbid"`): `{ "papel": "medico" | "faturista", "itens": [{ "item_id": string, "acao": "aceito" | "editado" | "rejeitado", "texto_final"?: string | null }] }`.
+  - `item_id` aceita apenas os formatos `"cid:<codigo>"`, `"exame:<codigo_tuss>"`, `"indicacao"`, `"sug_cid:<codigo>"` ou `"sug_tuss:<codigo_tuss>"`; qualquer outro formato retorna `422`. `404` se o `sugestao_id` não pertencer ao integrador.
 
 ### 5.18 Sugestão de Documentos a partir do SOAP (`Onda P2`)
 
 Extrai rascunhos revisáveis de **Receita** e **Atestado** diretamente do prontuário SOAP escrito (sem depender de áudio/Scribe), com `scrub` prévio de PII, validação obrigatória por `trecho_literal` (`ADR-IA-0008`) e fallback determinístico local (`degradado: true`, nunca `5xx`).
 
 - **`POST /v1/consultas/sugerir-documentos`** (`200 OK`)
-  - Request (`extra="forbid"`): `{ "clinica_ref": string, "atendimento_ref"?: string | null, "especialidade"?: string | null, "soap": { "subjetivo"?: string | null, "objetivo"?: string | null, "avaliacao"?: string | null, "plano"?: string | null }, "tipos"?: ("receita" | "atestado")[] }`.
+  - Request (`extra="forbid"`): `{ "clinica_ref": string, "atendimento_ref"?: string | null, "especialidade"?: string | null, "soap": { "subjetivo"?: string | null, "objetivo"?: string | null, "avaliacao"?: string | null, "plano"?: string | null }, "tipos"?: ("receita" | "atestado")[] }`. O `soap` exige ao menos uma seção não vazia e soma total ≤ 20.000 caracteres; `tipos` tem padrão `["receita", "atestado"]`, com 1 a 2 itens.
   - Response: `{ "sugestao_id", "versao_bases", "degradado": boolean, "receita": [{ "medicamento", "posologia"?: string | null, "evidencia" }], "atestado"?: { "modalidade": "afastamento" | "comparecimento", "dias_afastamento"?: integer | null, "evidencia" } | null, "metadados_ia"?: object | null, "aviso_legal" }`.
 
 ---
@@ -744,3 +754,5 @@ Para maximizar a adesão de médicos e faturistas sem adicionar atrito ao fluxo 
 | `v1.8` | 21/11/2026 | Implementação da `SPK-14`: endpoints `POST /v1/guias/sugerir` (com `operadora` opcional, atendendo inclusive particular) e `POST /v1/guias/sugerir/{sugestao_id}/feedback`. |
 | `v1.9` | 25/11/2026 | Evolução aditiva `SPK-14 v2` (`pedro2s/tissia-ai#13`): campos opcionais `tipo` (`realizado` \| `solicitado`) e `dut_resumo` determinístico em `SugestaoProcedimento` de `POST /v1/guias/sugerir`; alinhamento estrito dos campos de request da seção 5.17 ao schema Pydantic v2. |
 | `v1.10` | 25/11/2026 | Onda P2 (`pedro2s/tissia-ai#14`): novo endpoint aditivo `POST /v1/consultas/sugerir-documentos` para extração ancorada de rascunhos de receita e atestado a partir do SOAP, com fallback determinístico local. |
+| `v1.11` | 30/11/2026 | Revisão contra o código e o snapshot `openapi_v1.json`: `metadados_ia` no exemplo de `analisar`, correção do contrato de `resumo-paciente` (`orientacoes_chave`, `atendimento_ref` opcional, limites), `metadados_ia` em `glosas/recurso`, `item_id` do feedback de `sugerir`, limites das rotas com 64 KB e rota canônica de `glosas/recurso`. |
+| `v1.12` | 01/12/2026 | Documentação do probe `GET /readyz` (prontidão via `SELECT 1` no PostgreSQL). |
