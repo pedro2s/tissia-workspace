@@ -15,11 +15,11 @@ origem: tissia/docs/rfc/RFC-PEP-008-contratos.md
 **Fase:** P2 (fatia 0 pode ser antecipada para a P1, ver abaixo) · **Status:** Implementada (fatias 1–6 entregues em 15/11/2026; ADRs 0012 e 0014 aceitas; fora XLSX, E2E dedicado e `provisionar_regras_autorizacao` via [[SPK-11-contratos-auditar-substituicao|SPK-11]], ver Notas de implementação) · **ADRs:** ADR-PEP-0003, ADR-PEP-0005, ADR-PEP-0008, ADR-PEP-0012, ADR-PEP-0014, ADR-PEP-0017
 **Telas:** 21 (Contratos e tabelas negociadas)
 **Requisitos:** RF-CON-01 a RF-CON-03; alimenta RF-AGE-03/RF-AGE-06 (agenda) e as validações de valor, prazo e autorização da RFC-PEP-006
-**Depende de:** RFC-PEP-000 (RLS, outbox com fila por consumidor, worker com agendamento), RFC-PEP-005 (SpikeAdapter, só a fatia 6), RFC-PEP-006 (consome preço, limite e prazo; fornece o volume de guias para o impacto); consumida por RFC-PEP-003, RFC-PEP-006, RFC-PEP-007 e RFC-PEP-009
+**Depende de:** RFC-PEP-000 (RLS, outbox com fila por consumidor, worker com agendamento), RFC-PEP-005 (Módulo tissia-ai (TissiaAiClient / TissiaAiService), só a fatia 6), RFC-PEP-006 (consome preço, limite e prazo; fornece o volume de guias para o impacto); consumida por RFC-PEP-003, RFC-PEP-006, RFC-PEP-007 e RFC-PEP-009
 
 ## Objetivo
 
-Ter, por unidade × operadora, a fonte de verdade do que foi **negociado** (preço, pacote, limite, exigência de autorização prévia, prazos) e do que o **faturamento usa** (preço cobrado e regras de autorização em vigor), e auditar continuamente um contra o outro para pegar reajuste não aplicado, valor cadastrado errado e autorização não parametrizada. A auditoria roda no PEP sempre; a Spike recebe o contrato para aprender e cruzar, sem nunca ser condição para a tela funcionar.
+Ter, por unidade × operadora, a fonte de verdade do que foi **negociado** (preço, pacote, limite, exigência de autorização prévia, prazos) e do que o **faturamento usa** (preço cobrado e regras de autorização em vigor), e auditar continuamente um contra o outro para pegar reajuste não aplicado, valor cadastrado errado e autorização não parametrizada. A auditoria roda no PEP sempre; a Tissia AI recebe o contrato para aprender e cruzar, sem nunca ser condição para a tela funcionar.
 
 ## Escopo
 
@@ -31,12 +31,12 @@ Ter, por unidade × operadora, a fonte de verdade do que foi **negociado** (pre�
 - [RF-CON-01] Importação da tabela por CSV com prévia do diff (novos, alterados, removidos, inválidos). XLSX quando a Q1 confirmar.
 - [RF-CON-01] Preços de faturamento ("Sistema"), também com vigência, e "Aplicar valores do contrato" em lote. Substituem a `TABELA_PRECOS_SINTETICA_CENTAVOS` do Marco D.
 - [RF-CON-02] Regras de autorização prévia em **tipos fechados** (`sempre`, `eletivo`, `acima_de_quantidade`) por lista de TUSS, usadas pela agenda, pela guia e pela mesa do faturista via função pura em `@pep/contracts`.
-- [RF-CON-03] Auditoria contrato × sistema: ao publicar versão da tabela, ao mudar regras ou preços, sob demanda ("Reauditar") e semanal. Resultado local sempre; envio a `POST /v1/contratos/auditar` da Spike quando o conteúdo mudou.
+- [RF-CON-03] Auditoria contrato × sistema: ao publicar versão da tabela, ao mudar regras ou preços, sob demanda ("Reauditar") e semanal. Resultado local sempre; envio a `POST /v1/contratos/auditar` da Tissia AI quando o conteúdo mudou.
 - Exportação das divergências em CSV.
 
 **Fora**
 
-- Leitura automática do PDF do contrato (a Spike RFC-008 cita, não entregou como API).
+- Leitura automática do PDF do contrato (a Tissia AI RFC-008 cita, não entregou como API).
 - Tabela de preço do atendimento **particular**: fica com o financeiro (ADR-PEP-0014, RFC-PEP-010). O esquema de preços aceita `registro_ans` só de operadora.
 - Webservice de autorização prévia na operadora (ADR-PEP-0012, P2 via parceiro): esta RFC só diz **quando** exigir.
 - Reconciliação retroativa automática de retornos já importados quando um reajuste é cadastrado depois (ver Regras).
@@ -48,13 +48,13 @@ Ter, por unidade × operadora, a fonte de verdade do que foi **negociado** (pre�
 | Lado | O que é | Tabelas | Quem usa |
 | :--- | :--- | :--- | :--- |
 | **Contrato** | O que foi negociado com a operadora, como está no contrato/aditivo | `tabelas_negociadas`, `tabela_negociada_itens`, `pacotes`, `pacote_itens` | Conciliação do retorno (RFC-PEP-007: quanto a operadora deveria pagar), auditoria |
-| **Sistema** | O que o PEP efetivamente cobra e exige | `precos_faturamento`, `regras_autorizacao` | Guia (valor), agenda e guia (autorização), auditoria (`itens_pep` da Spike) |
+| **Sistema** | O que o PEP efetivamente cobra e exige | `precos_faturamento`, `regras_autorizacao` | Guia (valor), agenda e guia (autorização), auditoria (`itens_pep` da Tissia AI) |
 
-Separar os dois é o que permite a tela 21 ("Contrato × Sistema") e o contrato da Spike (`itens_contrato` × `itens_pep`). "Aplicar valores do contrato" copia do lado contrato para o lado sistema, item a item, com autor.
+Separar os dois é o que permite a tela 21 ("Contrato × Sistema") e o contrato da Tissia AI (`itens_contrato` × `itens_pep`). "Aplicar valores do contrato" copia do lado contrato para o lado sistema, item a item, com autor.
 
 ### Modelo de dados (módulo `contratos`)
 
-Toda tabela de tenant tem `tenant_id uuid NOT NULL` com RLS por convenção em `drizzle/rls` (ADR-PEP-0019), acesso só por `Db.comTenant`. FKs só dentro do módulo; `unidade_id`/`clinica_id` são `uuid` validados no serviço (ADR-PEP-0017). Dinheiro em centavos inteiros (`*_centavos bigint`), como `guias.valor_total_centavos`; o SpikeAdapter converte para reais.
+Toda tabela de tenant tem `tenant_id uuid NOT NULL` com RLS por convenção em `drizzle/rls` (ADR-PEP-0019), acesso só por `Db.comTenant`. FKs só dentro do módulo; `unidade_id`/`clinica_id` são `uuid` validados no serviço (ADR-PEP-0017). Dinheiro em centavos inteiros (`*_centavos bigint`), como `guias.valor_total_centavos`; o Módulo tissia-ai (TissiaAiClient / TissiaAiService) converte para reais.
 
 ```sql
 -- Referência global (sem tenant_id; só leitura para a aplicação, ADR-PEP-0003): carga de dados abertos da ANS [validar fonte]
@@ -198,7 +198,7 @@ CREATE TABLE auditorias_contrato (
   id                     uuid PRIMARY KEY,
   tenant_id              uuid NOT NULL,
   contrato_id            uuid NOT NULL REFERENCES contratos(id),
-  unidade_id             uuid NOT NULL,       -- uma auditoria por unidade abrangida (clinica_ref da Spike = unidade)
+  unidade_id             uuid NOT NULL,       -- uma auditoria por unidade abrangida (clinica_ref da Tissia AI = unidade)
   tabela_id              uuid NOT NULL,       -- versão vigente auditada
   gatilho                text NOT NULL,       -- publicacao | regras | precos | manual | semanal
   estado                 text NOT NULL,       -- na_fila | concluida | falhou
@@ -233,7 +233,7 @@ CREATE TABLE divergencias_contrato (
 
 ### Tipos de divergência
 
-Os quatro primeiros são o vocabulário da Spike ([[RFC-IA-008-preditivo-historico-e-contratos|Spike RFC-008 §4]]); os locais complementam o que a Spike não conhece (limite e pacote).
+Os quatro primeiros são o vocabulário da Tissia AI ([[RFC-IA-008-preditivo-historico-e-contratos|Tissia AI RFC-008 §4]]); os locais complementam o que a Tissia AI não conhece (limite e pacote).
 
 | `tipo` | Regra (para a versão vigente da tabela e o preço/regra vigente hoje) | Rótulo na tela 21 | Impacto mensal |
 | :--- | :--- | :--- | :--- |
@@ -251,12 +251,12 @@ Os quatro primeiros são o vocabulário da Spike ([[RFC-IA-008-preditivo-histori
 Job `contrato-auditar` (BullMQ), por contrato × unidade abrangida:
 
 1. **Local, sempre:** carrega a versão vigente da tabela, os preços e regras vigentes e compara com as funções puras `compararContratoSistema` e `exigeAutorizacao` de `@pep/contracts`. Grava a auditoria `concluida` e as divergências `fonte = local`. Não depende de rede.
-2. **Spike, quando aplicável** (fatia 6; unidade com modo ≠ `desligado`): monta `itens_contrato` (TUSS, `valor_contratado` em reais, `exige_autorizacao_previa` do contrato, `observacoes`) e `itens_pep` (TUSS, `valor_configurado`, `exige_autorizacao_previa` = existe regra ≠ `nao_exige`). Se o hash do conteúdo é igual ao do último envio bem-sucedido → `tissia_ai_estado = sem_mudanca` e não chama. Senão chama `POST /v1/contratos/auditar` pelo SpikeAdapter, em fatias de até 2.000 itens ordenadas por TUSS, com `clinica_ref = "un_" + unidade_id` e `registro_ans`. Divergências da Spike são mescladas por (`codigo_tuss`, `tipo`): presente nas duas → `fonte = ambas`; só na Spike → `fonte = spike` e métrica `contratos.divergencia_pep_tissia_ai` (sinal de bug de um dos lados).
-3. Falha, timeout ou 422 da Spike → `tissia_ai_estado = falhou`, retry com backoff (8 tentativas/24 h); a tela já mostra o resultado local com "Auditoria da Spike indisponível".
+2. **Tissia AI, quando aplicável** (fatia 6; unidade com modo ≠ `desligado`): monta `itens_contrato` (TUSS, `valor_contratado` em reais, `exige_autorizacao_previa` do contrato, `observacoes`) e `itens_pep` (TUSS, `valor_configurado`, `exige_autorizacao_previa` = existe regra ≠ `nao_exige`). Se o hash do conteúdo é igual ao do último envio bem-sucedido → `tissia_ai_estado = sem_mudanca` e não chama. Senão chama `POST /v1/contratos/auditar` pelo Módulo tissia-ai (TissiaAiClient / TissiaAiService), em fatias de até 2.000 itens ordenadas por TUSS, com `clinica_ref = "un_" + unidade_id` e `registro_ans`. Divergências da Tissia AI são mescladas por (`codigo_tuss`, `tipo`): presente nas duas → `fonte = ambas`; só na Tissia AI → `fonte = spike` e métrica `contratos.divergencia_pep_tissia_ai` (sinal de bug de um dos lados).
+3. Falha, timeout ou 422 da Tissia AI → `tissia_ai_estado = falhou`, retry com backoff (8 tentativas/24 h); a tela já mostra o resultado local com "Auditoria da Tissia AI indisponível".
 
-`provisionar_regras_autorizacao` vai **`false`** no PEP. Motivo, verificado no código da Spike: a provisão só **acrescenta** TUSS à regra `CONTRATO-AUT-<registro_ans>` (nunca remove) e grava novas linhas de `contratos_operadora` a cada chamada. Uma autorização que deixou de ser exigida continuaria alertando na análise para sempre, e as regras condicionais do PEP (`eletivo`, `acima_de_quantidade`) não cabem num booleano. As regras locais do PEP já geram o alerta de autorização na guia (RFC-PEP-006). Revisitar com a proposta de SPK da Q3.
+`provisionar_regras_autorizacao` vai **`false`** no PEP. Motivo, verificado no código da Tissia AI: a provisão só **acrescenta** TUSS à regra `CONTRATO-AUT-<registro_ans>` (nunca remove) e grava novas linhas de `contratos_operadora` a cada chamada. Uma autorização que deixou de ser exigida continuaria alertando na análise para sempre, e as regras condicionais do PEP (`eletivo`, `acima_de_quantidade`) não cabem num booleano. As regras locais do PEP já geram o alerta de autorização na guia (RFC-PEP-006). Revisitar com a proposta de SPK da Q3.
 
-Gatilhos: evento `ContratoAtualizado` (publicação de tabela, mudança de regras ou preços), "Reauditar" e agendamento semanal (BullMQ repeatable, segunda-feira 06:00 `America/Sao_Paulo`, por tenant). O semanal existe porque o volume de 90 dias e os pacotes/limites mudam com as guias, não porque a Spike perca a tabela.
+Gatilhos: evento `ContratoAtualizado` (publicação de tabela, mudança de regras ou preços), "Reauditar" e agendamento semanal (BullMQ repeatable, segunda-feira 06:00 `America/Sao_Paulo`, por tenant). O semanal existe porque o volume de 90 dias e os pacotes/limites mudam com as guias, não porque a Tissia AI perca a tabela.
 
 ### Importação de tabela
 
@@ -335,7 +335,7 @@ Erros RFC 9457 com `code` estável (`vigencia_sobreposta`, `operadora_desconheci
 - Preço de faturamento e regra de autorização nunca são sobrescritos: fecha a vigência e insere.
 - Reajuste retroativo não reconcilia retornos já importados (`# ponytail:` reconciliar sob demanda numa RFC futura se o piloto pedir).
 - Sem contrato vigente, guia, agenda e retorno seguem com padrão sinalizado; nada bloqueia por falta de contrato.
-- Falha da Spike nunca impede salvar, importar, aplicar ou ver a auditoria local.
+- Falha da Tissia AI nunca impede salvar, importar, aplicar ou ver a auditoria local.
 - Não inventar TUSS em exemplo, teste ou seed: `<TUSS_…>` e tabelas sintéticas marcadas.
 - Módulo atrás da flag `modulos.contratos` por clínica (release plan), exceto a fatia 0 (necessária ao faturamento).
 
@@ -351,7 +351,7 @@ Rota canônica `/contratos` (RFC-PEP-015), `?contrato=` e `?aba=` em query strin
 | Cabeçalho "Operadora · contrato N" + "Ver PDF do contrato" | `GET /contratos/{id}`, `GET …/documento` | Sem PDF: botão "Anexar PDF" |
 | Grade Vigência / Versão TISS · canal / Prazo de envio / Reajuste | `GET /contratos/{id}` | "webservice" só aparece com a ADR-PEP-0012 aceita e parceiro ativo; antes, "portal" |
 | Abas Auditoria de valores · Tabela negociada (N itens) · Pacotes · Histórico | `…/auditorias/ultima`, `…/tabelas/{versao}/itens`, `…/pacotes`, `…/tabelas` + reajustes | Histórico lista versões, reajustes e auditorias |
-| Aviso "Auditoria de DD/MM HH:MM: N divergências… Impacto estimado R$ X/mês" + "Reauditar" | `…/auditorias/ultima`, `POST …/auditorias` | Com `spikeEstado = falhou`: sufixo "auditoria da Spike indisponível; resultado local" |
+| Aviso "Auditoria de DD/MM HH:MM: N divergências… Impacto estimado R$ X/mês" + "Reauditar" | `…/auditorias/ultima`, `POST …/auditorias` | Com `spikeEstado = falhou`: sufixo "auditoria da Tissia AI indisponível; resultado local" |
 | Tabela TUSS · Procedimento · Contrato · Sistema · Diferença · Situação | divergências da última auditoria | Rótulos da tabela de tipos; "Pacote" na coluna Contrato quando o item está em pacote |
 | "Aplicar valores do contrato (N itens)" | `POST …/aplicar-valores` com os TUSS de divergência de valor ou sem preço | Confirmação com a lista; desabilitado com N = 0 |
 | "Exportar divergências" | `GET …/divergencias.csv` | |
@@ -361,9 +361,9 @@ Rota canônica `/contratos` (RFC-PEP-015), `?contrato=` e `?aba=` em query strin
 ## Segurança e LGPD
 
 - Contrato e tabelas não têm dado pessoal. O PDF do contrato é sigilo comercial: cifrado no armazenamento de objetos, download auditado, acesso por `contratos:ler`.
-- Para a Spike vão só `clinica_ref` (unidade), `registro_ans`, TUSS, valores, flags e observações. Observações são texto livre digitado pela clínica: a tela avisa "não inclua dados de pacientes" e o envio passa pelo limite de tamanho do contrato da Spike.
+- Para a Tissia AI vão só `clinica_ref` (unidade), `registro_ans`, TUSS, valores, flags e observações. Observações são texto livre digitado pela clínica: a tela avisa "não inclua dados de pacientes" e o envio passa pelo limite de tamanho do contrato da Tissia AI.
 - Toda criação/edição de contrato, publicação de tabela, aplicação de valores e mudança de regra vai para a trilha de auditoria (RFC-PEP-014) com autor e diff (valores não são PII).
-- Logs: ids, contagens, estado e latência; nunca o CSV nem o corpo enviado à Spike.
+- Logs: ids, contagens, estado e latência; nunca o CSV nem o corpo enviado à Tissia AI.
 - Retenção: vigência + 5 anos **[validar]** (modelo de dados).
 
 ## Critérios de aceite
@@ -376,7 +376,7 @@ Rota canônica `/contratos` (RFC-PEP-015), `?contrato=` e `?aba=` em query strin
 - [ ] Reajuste de 6,5% gera versão com arredondamento meio-par testado por propriedade (nenhum item difere mais de 1 centavo do cálculo exato).
 - [ ] `exigeAutorizacao`: teste de tabela para os 4 tipos, exceção `nao_exige`, vigência e carater.
 - [ ] Auditoria local detecta os 6 tipos em dados sintéticos; "Reajuste não aplicado" só quando o sistema tem o valor da versão anterior; impacto mensal calculado sobre o volume de 90 dias.
-- [ ] Spike fora (stub com timeout e 5xx): auditoria `concluida` com resultado local, `tissia_ai_estado = falhou`; nada bloqueado.
+- [ ] Tissia AI fora (stub com timeout e 5xx): auditoria `concluida` com resultado local, `tissia_ai_estado = falhou`; nada bloqueado.
 - [ ] Payload para `/v1/contratos/auditar` com 4.500 itens sai em 3 chamadas de até 2.000; `provisionar_regras_autorizacao = false`; mesmo conteúdo na semana seguinte → `sem_mudanca`, sem chamada.
 - [ ] "Aplicar valores do contrato" cria preços com `origem = aplicado_do_contrato` e dispara reauditoria sem as divergências aplicadas.
 - [ ] Agenda e guia passam a usar `regrasAutorizacao` (teste de integração: regra `sempre` → agendamento com `autorizacao_status = pendente`).
@@ -386,8 +386,8 @@ Rota canônica `/contratos` (RFC-PEP-015), `?contrato=` e `?aba=` em query strin
 ## Riscos
 
 - Contratos em PDF heterogêneos: onboarding manual por planilha; medir horas por clínica no piloto.
-- Tabelas com milhares de itens (materiais, medicamentos) aumentam o volume da auditoria; fatiamento já previsto, SPK-03 para auditoria assíncrona na Spike.
-- Duas fontes de regra de autorização (PEP e, se a provisão for ligada, Spike) podem divergir; por isso a provisão fica desligada.
+- Tabelas com milhares de itens (materiais, medicamentos) aumentam o volume da auditoria; fatiamento já previsto, SPK-03 para auditoria assíncrona na Tissia AI.
+- Duas fontes de regra de autorização (PEP e, se a provisão for ligada, Tissia AI) podem divergir; por isso a provisão fica desligada.
 - Reajuste retroativo muda a conciliação de retornos já importados; sinalizado, não automático.
 
 ## Perguntas abertas
@@ -397,7 +397,7 @@ Rota canônica `/contratos` (RFC-PEP-015), `?contrato=` e `?aba=` em query strin
 | Q1 | As clínicas do piloto têm tabelas exportáveis do sistema atual? Formato (CSV, XLSX, PDF)? | Produto | Só o XLSX |
 | Q2 | Quais tabelas TUSS entram (procedimentos; diárias e taxas; materiais; medicamentos) **[validar]** e a carga da tabela TUSS de referência no PEP | Consultor de faturamento | Validação de TUSS na importação (até lá, só formato) |
 | Q3 | Proposta de SPK a abrir: `contratos/auditar` com semântica de **substituição** da tabela por `clinica_ref` × `registro_ans` (hoje acumula linhas a cada chamada) e remoção de TUSS da regra provisionada; só então ligar `provisionar_regras_autorizacao` | Pedro | Não |
-| Q4 | Confirmar `provisionar_regras_autorizacao = false` no PEP e, com isso, o valor do envio à Spike (RF-CON-03) para o PEP: histórico de contrato na Spike e checagem cruzada | Pedro | Não (fatia 6 é a última) |
+| Q4 | Confirmar `provisionar_regras_autorizacao = false` no PEP e, com isso, o valor do envio à Tissia AI (RF-CON-03) para o PEP: histórico de contrato na Tissia AI e checagem cruzada | Pedro | Não (fatia 6 é a última) |
 | Q5 | Contrato por CNPJ abrangendo várias unidades (desenho atual) ou sempre um por unidade? Faturista pode criar/editar contrato ou só importar e aplicar valores? | Produto + gestor piloto | Não (padrão: várias unidades; edição por gestor/admin) |
 | Q6 | ~~Fonte do catálogo `operadoras`~~ **Resolvida em 13/11/2026:** CADOP, dados abertos da ANS (CC BY), carga por script com manifesto ([[ADR-PEP-0024-dados-de-referencia-ans\|ADR-PEP-0024]]). Falta a frequência de publicação (mensal?) **[validar]** | Produto + engenharia | **Sim, fatia 0** |
 | Q7 | Regra "acima de N sessões": por guia, por mês ou por ano? Conta guias de outros profissionais? | Consultor de faturamento | Não (padrão: por guia) |
@@ -412,7 +412,7 @@ Rota canônica `/contratos` (RFC-PEP-015), `?contrato=` e `?aba=` em query strin
 3. **Autorização prévia (RF-CON-02):** regras em tipos fechados, `exigeAutorizacao` em `@pep/contracts`, consumo pela agenda e pela guia; bloco da tela 21.
 4. **Auditoria local (RF-CON-03):** job, gatilhos, semanal, 4 tipos de valor/autorização, impacto, exportação; aba Auditoria e aviso.
 5. **Pacotes e limite (RF-CON-01):** pacotes por versão, `cobrado_fora_do_pacote` e `limite_excedido`; aba Pacotes.
-6. **Spike (RF-CON-03):** `contratos/auditar` pelo SpikeAdapter, fatiamento, hash, mescla de divergências, `provisionar_regras_autorizacao = false`.
+6. **Tissia AI (RF-CON-03):** `contratos/auditar` pelo Módulo tissia-ai (TissiaAiClient / TissiaAiService), fatiamento, hash, mescla de divergências, `provisionar_regras_autorizacao = false`.
 
 - **Telas do canvas de 13/11/2026 já na UI como prévia:** 21b (novo contrato, etapa 1: operadora escolhida no CADOP, versão TISS 4.03.00 com exceção) em `/contratos/novo`; tela 21 com a operadora "inativa na ANS", a exceção em 4.01.00 e os códigos TUSS como placeholders. O cadastro real é a fatia 0 desta RFC.
 
@@ -423,7 +423,7 @@ Implementadas as fatias 1–6 em 15/11/2026 (`ContratosModule`, `@pep/contracts`
 Desvios registrados:
 - **Upload de CSV e PDF sem parser `multipart`:** `POST /v1/contratos/:id/tabelas/importacoes` e `PUT /v1/contratos/:id/documento` aceitam payload JSON (`{ conteudo }` e `{ documentoBase64 }` ou corpo binário raw), mantendo o comportamento funcional sem adicionar dependência de upload multipart.
 - **Armazenamento do PDF do contrato:** o PDF é cifrado em repouso com AES-256-GCM via `CriptoService` na coluna `contratos.documento_cifrado` (PostgreSQL) em vez de bucket S3/GCS externo.
-- **Execução da auditoria:** `POST /v1/contratos/:id/auditorias` executa a auditoria local + `TissiaAiService.auditarContratos` imediatamente (além de enfileirar evento no outbox e contar com o agendador semanal `0 6 * * 1` em `America/Sao_Paulo`), mantendo `provisionar_regras_autorizacao: false`, fatiamento de 2.000 itens, hash SHA-256 (`sem_mudanca`) e fallback local quando a Spike falha.
+- **Execução da auditoria:** `POST /v1/contratos/:id/auditorias` executa a auditoria local + `TissiaAiService.auditarContratos` imediatamente (além de enfileirar evento no outbox e contar com o agendador semanal `0 6 * * 1` em `America/Sao_Paulo`), mantendo `provisionar_regras_autorizacao: false`, fatiamento de 2.000 itens, hash SHA-256 (`sem_mudanca`) e fallback local quando a Tissia AI falha.
 - **Permissões (Q5):** leitura com `contratos:ler`; edição de contrato e regras com `contratos:escrever` (gestor/admin); importação/reajuste de tabela, `aplicar-valores` e disparo de auditoria aceitam também `guias:escrever` (faturista).
 - **Fora do escopo:** importação `.xlsx` (apenas CSV, conforme Q1), busca/criação de pacotes via modal específico na UI (CRUD de pacotes entregue na API e listagem na aba Pacotes) e suíte E2E dedicada (cobertura feita por testes unitários em `@pep/contracts` e de integração em `apps/api/test/contratos.spec.ts`).
 - **Propagação de `registroAns`:** `ProntuarioService` passou a enviar `registroAns` em `NovaGuiaRascunho` ao fechar atendimento, permitindo a precificação real por `ContratosService.precoFaturamento` em `FaturamentoService` sem alterar `guias.dados`.

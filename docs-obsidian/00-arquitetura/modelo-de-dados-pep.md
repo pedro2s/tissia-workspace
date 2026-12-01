@@ -154,7 +154,7 @@ erDiagram
 | `referencias` | `ref_dominios_tiss` | PK `(versao_ref, tabela, codigo)`, `termo`, `vigencia_inicio`, `vigencia_fim`, `fim_implantacao` (inclui Tabela 38) | Global | Não | Permanente |
 | `referencias` | `ref_cargas` | `base`, `versao_ref`, `sha256`, `contagens` (`jsonb`), `carregado_por`, `carregado_em` | Global | Não | Permanente |
 
-### 3.5 Faturamento e Módulo `tissia-ai` (`SpikeAdapter`)
+### 3.5 Faturamento e Módulo `tissia-ai` (`TissiaAiClient` / `TissiaAiService`)
 
 Implementado em `apps/api/src/modulos/faturamento/schema.ts` e `apps/api/src/modulos/tissia-ai/schema.ts` (migrações `0002`, `0004`, `0008`, `0009`, `0023`, `0026`, `0028`, `0033` e `0034`). Todos os valores monetários são armazenados em centavos inteiros (`*_centavos`), e procedimentos/CIDs da revisão ficam em `jsonb` / `text[]` dentro de `guias` e `guia_revisoes` (substituindo as tabelas normalizadas `guia_procedimentos` e `guia_cids` previstas inicialmente).
 
@@ -213,7 +213,7 @@ Implementado em `apps/api/src/modulos/contratos/schema.ts` (migrações `0043_co
 As 3 tabelas previstas para o submódulo `faturamento/esquecidas` (todas com `tenant_id uuid NOT NULL`, RLS forçado e valores em `*_centavos bigint`) são:
 - `config_receita_esquecida`: `unidade_id` (PK), `ativo`, `hora_execucao`, `janela_dias`, `tuss_executaveis` (`text[]`), `tuss_consulta`, `prazo_envio_padrao_dias`, `dias_retorno_padrao`, `max_analises_por_execucao`.
 - `execucoes_receita_esquecida`: `id`, `unidade_id`, `gatilho` (`agendado | manual`), `janela_inicio`, `janela_fim`, `status`, `tissia_ai_estado`, contagens e `valor_em_risco_centavos`.
-- `pendencias_cobranca`: `id`, `unidade_id`, `atendimento_id`, `paciente_id`, `profissional_id`, `operadora_id`, `tipo`, `origem`, `codigo_tuss`, `descricao`, `historico_tissia_ai`, `analise_spike_id`, `sugestao_item_id`, `guia_id`, `guia_id_reservado`, `valor_estimado_centavos`, `prazo_envio`, `status`, `motivo_nao_cobrar`.
+- `pendencias_cobranca`: `id`, `unidade_id`, `atendimento_id`, `paciente_id`, `profissional_id`, `operadora_id`, `tipo`, `origem`, `codigo_tuss`, `descricao`, `historico_tissia_ai`, `tissia_ai_analise_id`, `sugestao_item_id`, `guia_id`, `guia_id_reservado`, `valor_estimado_centavos`, `prazo_envio`, `status`, `motivo_nao_cobrar`.
 
 ### 3.9 Financeiro
 
@@ -244,7 +244,7 @@ Implementado em `apps/api/src/modulos/bi/schema.ts` (migração `0042_bi_projeco
 | `bi_itens_ia` | PK `(guia_id, chave)` (FK `bi_guias.guia_id` cascade), `item_tipo` (`alerta\|sugestao_cid\|sugestao_tuss\|justificativa`), `alerta_tipo`, `severidade`, `codigo_tuss`, `motivos_glosa` (`text[]`), `exibido`, `decisao`, `decisao_papel`, `decidido_em`, `valor_item` | Sim | Não | 5 anos |
 | `bi_glosas` | PK `(guia_id, ordem)` (FK `bi_guias.guia_id` cascade), `codigo_tuss`, `codigo_glosa`, `valor_glosado`, `teria_sido_evitada` | Sim | Não | 5 anos |
 | `bi_producao_diaria` | PK `(tenant_id, unidade_id, profissional_id, dia)`, `atendimentos` | Sim | Não | 5 anos |
-| `bi_mapa_alerta_glosa` | PK `(alerta_tipo, codigo_glosa, vigencia_inicio)`, `vigencia_fim`, `validado_por` (mapeamento alerta Spike → Tabela 38) | Global | Não | Permanente |
+| `bi_mapa_alerta_glosa` | PK `(alerta_tipo, codigo_glosa, vigencia_inicio)`, `vigencia_fim`, `validado_por` (mapeamento alerta do Tissia AI → Tabela 38) | Global | Não | Permanente |
 
 ---
 
@@ -253,19 +253,19 @@ Implementado em `apps/api/src/modulos/bi/schema.ts` (migração `0042_bi_projeco
 1. **Evolução:** cada salvamento gera uma linha em `evolucao_versoes` (`versao` sequencial por `atendimento_id`). Nenhum `UPDATE`/`DELETE` em `evolucao_versoes` (garantido por trigger e por `REVOKE UPDATE, DELETE` no papel `app_rw`).
 2. **Atendimento fechado:** depois de `fechado_em`, a evolução só muda por **adendo** (`adendos`, também append-only por trigger na migração `0013`).
 3. **Autoria por trecho:** `trechos_ia` registra a decisão do médico (`pendente | aceito | editado | descartado`) e `termos_novos` na trilha da sessão de escuta ([[RFC-PEP-013-voz-ambiental|RFC-PEP-013]], CFM).
-4. **Guia:** cada salvamento relevante cria `guia_revisoes` nova (append-only por trigger na migração `0023`); itens (`jsonb`) e CIDs (`text[]`) pertencem integralmente à revisão. O `guia_ref` na Spike usa `"gu_" + guias.id` (ou `"at_" + atendimentos.id` na análise automática ao fechar atendimento).
-5. **Análise da Spike:** `analises_tissia_ai` guarda a resposta completa (`resposta` jsonb) e o payload enviado (`payload` jsonb) mesmo no modo silencioso, com `modo` efetivo congelado no momento da análise e `exibida_em` para o BI. Decisões do usuário são registradas em `decisoes_analise` (última decisão por `(analise_id, item_id)` reenvia feedback se alterada).
+4. **Guia:** cada salvamento relevante cria `guia_revisoes` nova (append-only por trigger na migração `0023`); itens (`jsonb`) e CIDs (`text[]`) pertencem integralmente à revisão. O `guia_ref` no Tissia AI usa `"gu_" + guias.id` (ou `"at_" + atendimentos.id` na análise automática ao fechar atendimento).
+5. **Análise do Tissia AI:** `analises_tissia_ai` guarda a resposta completa (`resposta` jsonb) e o payload enviado (`payload` jsonb) mesmo no modo silencioso, com `modo` efetivo congelado no momento da análise e `exibida_em` para o BI. Decisões do usuário são registradas em `decisoes_analise` (última decisão por `(analise_id, item_id)` reenvia feedback se alterada).
 6. **Faturamento enviado e Retorno:** guia em lote enviado não muda; correção = nova guia ou recurso. `retornos`, `retorno_itens`, `desfechos`, `glosa_eventos` e `recurso_decisoes` preservam histórico append-only das decisões e transições.
 7. **Contratos e Financeiro:** `tabelas_negociadas` publicada torna-se imutável por trigger (`0044`), assim como `precos_faturamento` (nova vigência encerra `vigencia_fim`). `movimentos_recebivel` é estritamente append-only (`0040`), e `recebimentos_particulares` só aceita transição única de estorno (`NULL → valor`).
 
 ---
 
-## 5. Vínculo com a Spike
+## 5. Vínculo com o Tissia AI
 
 - O identificador pseudonimizado do paciente é calculado deterministicamente por clínica via `HMAC-SHA256` em `tissia-ai.service.ts` (`ref = "pa_" + base32(HMAC-SHA256(paciente_id, sal_da_clinica))[0:24]`, formato dos refs em [[RFC-PEP-005-spike-adapter|RFC-PEP-005]] §mapeamento: `un_`, `pa_`, `gu_`, `at_`), sem tabela `vinculos_tissia_ai` materializada no banco até haver necessidade de rotação versionada de sal (`sal_versao`). O sal é por **Clínica (`clinica_id` = CNPJ controlador)** — compartilhado entre as Unidades daquela Clínica, mas distinto entre Clínicas diferentes do mesmo Tenant.
-- `"un_" + unidades.id` é o `clinica_ref` enviado à Spike (uma unidade = uma clínica na Spike).
+- `"un_" + unidades.id` é o `clinica_ref` enviado ao Tissia AI (uma unidade = uma clínica no Tissia AI).
 - `"gu_" + guias.id` (ou `"at_" + atendimentos.id` no disparo automático de fechamento) é o `guia_ref` opaco (uuid v7), nunca o número da guia na operadora.
-- Para a Spike saem apenas: `clinica_ref`, `guia_ref`, `paciente.ref`, `sexo`, `idade`, especialidade, operadora (`registro_ans`), CIDs, procedimentos, evolução do atendimento (truncada a 20.000 caracteres) e indicação clínica. Ver [[RFC-PEP-005-spike-adapter|RFC-PEP-005]].
+- Para o Tissia AI saem apenas: `clinica_ref`, `guia_ref`, `paciente.ref`, `sexo`, `idade`, especialidade, operadora (`registro_ans`), CIDs, procedimentos, evolução do atendimento (truncada a 20.000 caracteres) e indicação clínica. Ver [[RFC-PEP-005-spike-adapter|RFC-PEP-005]].
 
 ---
 

@@ -13,15 +13,15 @@ origem: tissia/docs/spike/SPK-04-requisitos-do-scribe.md
 
 # SPK-04 — Requisitos do PEP para o Scribe
 
-**Status:** Implementada em parte (08/11/2026: pós-consulta em trechos, `consultas/transcrever` e `consultas/estruturar`; streaming pendente; desvios nas notas da Spike RFC-009) · **Destino:** repo tissia-ai, como insumo para detalhar a [[RFC-IA-009-scribe|Spike RFC-009]] · **Necessária para:** telas 06 (voz ambiental), 07 (revisão pós-consulta), 08 (resumo ao paciente), [[RFC-PEP-013-voz-ambiental|RFC-PEP-013]], P2
+**Status:** Implementada em parte (08/11/2026: pós-consulta em trechos, `consultas/transcrever` e `consultas/estruturar`; streaming pendente; desvios nas notas da RFC-IA-009) · **Destino:** repo tissia-ai, como insumo para detalhar a [[RFC-IA-009-scribe|RFC-IA-009]] · **Necessária para:** telas 06 (voz ambiental), 07 (revisão pós-consulta), 08 (resumo ao paciente), [[RFC-PEP-013-voz-ambiental|RFC-PEP-013]], P2
 
 ## Objetivo
 
-Registrar o que o PEP precisa do Scribe para que a Spike RFC-009 seja detalhada com um consumidor real. O ASR fica na Spike, como módulo vendável à parte ([[ADR-PEP-0013-asr-na-spike|ADR-PEP-0013]]).
+Registrar o que o PEP precisa do Scribe para que o Tissia AI RFC-IA-009 seja detalhada com um consumidor real. O ASR fica no Tissia AI, como módulo vendável à parte ([[ADR-PEP-0013-asr-na-spike|ADR-PEP-0013]]).
 
 ## Motivação
 
-A Spike RFC-009 está em rascunho e não tem endpoint. O design já tem as telas: escuta ambiental com locutores separados, conversa casual descartada, modelo da especialidade preenchido ao vivo com o trecho de origem de cada campo (06); transcrição e prontuário lado a lado com cada trecho de IA decidido antes da assinatura (07); resumo em linguagem simples para WhatsApp (08).
+O Tissia AI RFC-IA-009 está em rascunho e não tem endpoint. O design já tem as telas: escuta ambiental com locutores separados, conversa casual descartada, modelo da especialidade preenchido ao vivo com o trecho de origem de cada campo (06); transcrição e prontuário lado a lado com cada trecho de IA decidido antes da assinatura (07); resumo em linguagem simples para WhatsApp (08).
 
 ## Contrato proposto
 
@@ -44,7 +44,7 @@ Entrada: transcrição já diarizada (do streaming da etapa 2 ou de outro ASR).
 }
 ```
 
-- `modelo` vem do PEP (o construtor de modelos é do PEP, tela 09). A Spike não guarda modelos de clínica.
+- `modelo` vem do PEP (o construtor de modelos é do PEP, tela 09). O Tissia AI não guarda modelos de clínica.
 - `locutor`: `medico` | `paciente` | `acompanhante` | `outro`.
 - `analisar_guia: true` encadeia o motor anti-glosa sobre o resultado, com a mesma resposta de `analisar` em `analise`.
 
@@ -68,10 +68,10 @@ Requisitos:
 
 | # | Requisito |
 | :--- | :--- |
-| R1 | Todo campo preenchido tem `origens` (intervalos da transcrição). Campo sem origem fica `status: "pendente"`, nunca inventado (Spike ADR-0008) |
+| R1 | Todo campo preenchido tem `origens` (intervalos da transcrição). Campo sem origem fica `status: "pendente"`, nunca inventado (Tissia AI ADR-IA-0008) |
 | R2 | Conversa não clínica volta em `trechos_descartados` e não alimenta nenhum campo |
-| R3 | Medicação e posologia: só sugerir se dita explicitamente. O Thiago observou que receita por clique em protocolo é mais rápida (Spike RFC-009); medir no piloto |
-| R4 | Códigos TUSS/CID só das bases vigentes (Spike ADR-0006) |
+| R3 | Medicação e posologia: só sugerir se dita explicitamente. O Thiago observou que receita por clique em protocolo é mais rápida (Tissia AI RFC-IA-009); medir no piloto |
+| R4 | Códigos TUSS/CID só das bases vigentes (Tissia AI ADR-IA-0006) |
 | R5 | `resumo_paciente` sem jargão, sem diagnóstico não confirmado pelo médico, ≤ 1.000 caracteres |
 | R6 | Latência p95 ≤ 8 s para consulta de 15 min **[validar com eval]** |
 | R7 | Degradação: IA fora → `200`, `degradado: true`, campos `pendente` |
@@ -84,25 +84,25 @@ Feedback: `POST /v1/consultas/estruturacoes/{id}/feedback` com `item_id = "campo
 
 | Mensagem | Direção | Conteúdo |
 | :--- | :--- | :--- |
-| `inicio` | PEP → Spike | `atendimento_ref`, `especialidade`, `modelo`, formato de áudio (Opus 16 kHz mono), `consentimento_ref` |
-| áudio | PEP → Spike | Frames binários |
-| `marcar` / `pausar` / `retomar` | PEP → Spike | Controles da tela 06 |
-| `transcricao_parcial` / `transcricao_final` | Spike → PEP | Segmento com `locutor`, tempos, texto |
-| `campo_atualizado` | Spike → PEP | Mesmo formato de `campos[]` |
-| `trecho_descartado` | Spike → PEP | Intervalo e motivo |
-| `fim` | PEP → Spike | Encerra; Spike responde com a `estruturacao` completa (etapa 1) |
+| `inicio` | PEP → Tissia AI | `atendimento_ref`, `especialidade`, `modelo`, formato de áudio (Opus 16 kHz mono), `consentimento_ref` |
+| áudio | PEP → Tissia AI | Frames binários |
+| `marcar` / `pausar` / `retomar` | PEP → Tissia AI | Controles da tela 06 |
+| `transcricao_parcial` / `transcricao_final` | Tissia AI → PEP | Segmento com `locutor`, tempos, texto |
+| `campo_atualizado` | Tissia AI → PEP | Mesmo formato de `campos[]` |
+| `trecho_descartado` | Tissia AI → PEP | Intervalo e motivo |
+| `fim` | PEP → Tissia AI | Encerra; Tissia AI responde com a `estruturacao` completa (etapa 1) |
 
-- Sem `consentimento_ref`, a sessão é recusada. O consentimento (verbal + termo digital) é registrado e guardado no PEP; a Spike só guarda a referência.
-- **Zero retenção de áudio:** processado em memória e descartado (PRD v2 da Spike §5). Transcrição: não gravada na Spike, salvo o opt-in da ADR-0007.
-- ASR em região Brasil. Candidatos e critério (WER pt-BR, latência, residência) na Spike RFC-009.
+- Sem `consentimento_ref`, a sessão é recusada. O consentimento (verbal + termo digital) é registrado e guardado no PEP; o Tissia AI só guarda a referência.
+- **Zero retenção de áudio:** processado em memória e descartado (PRD v2 do Tissia AI §5). Transcrição: não gravada no Tissia AI, salvo o opt-in da ADR-IA-0007.
+- ASR em região Brasil. Candidatos e critério (WER pt-BR, latência, residência) na RFC-IA-009.
 
-## Impacto no modelo de dados da Spike
+## Impacto no modelo de dados do Tissia AI
 
 Aditivo: `estruturacoes` (id, integrador, clínica, atendimento_ref, resposta sem texto clínico bruto, versões de modelo/ASR, latências), `estruturacoes_feedbacks`, `sessoes_stream` (token, expiração, consentimento_ref).
 
 ## LGPD e segurança
 
-- Transcrição passa pelo scrubber antes de qualquer LLM (Spike ADR-0007).
+- Transcrição passa pelo scrubber antes de qualquer LLM (Tissia AI ADR-IA-0007).
 - Voz é dado biométrico em potencial **[validar enquadramento LGPD]**: zero retenção é requisito, não otimização.
 - Token de sessão: expira em 2 h, vinculado a um `atendimento_ref`.
 

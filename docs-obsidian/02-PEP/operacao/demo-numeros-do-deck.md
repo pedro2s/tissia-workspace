@@ -11,16 +11,16 @@ tags:
 origem: tissia/docs/demo-numeros-do-deck.md
 ---
 
-# Números do deck da demo — reprodução da avaliação da Spike
+# Números do deck da demo — reprodução da avaliação da Tissia AI
 
 > **Advertência:** todos os números abaixo vêm de um **golden set sintético de 60 casos** (`evals/casos/sinteticos.jsonl`), nunca de produção nem de clínica. Não citar como resultado de clínica.
 
 
-## Atualização (09/11/2026, Spike refinada — commit `e469883` do `tissia-ai`)
+## Atualização (09/11/2026, Tissia AI refinada — commit `e469883` do `tissia-ai`)
 
-Depois da primeira rodada (abaixo), a Spike recebeu ajustes de extração e decisão no Vertex. O comando é o mesmo (`uv run python -m evals.run --conjunto sinteticos --decisor gemini`, Gemini real, 60 casos sintéticos). Duas rodadas independentes:
+Depois da primeira rodada (abaixo), a Tissia AI recebeu ajustes de extração e decisão no Vertex. O comando é o mesmo (`uv run python -m evals.run --conjunto sinteticos --decisor gemini`, Gemini real, 60 casos sintéticos). Duas rodadas independentes:
 
-| Número | 1ª rodada (antes do ajuste) | Rodada A (arquivo do repo da Spike) | Rodada B (reproduzida aqui) | Estável entre A e B? |
+| Número | 1ª rodada (antes do ajuste) | Rodada A (arquivo do repo da Tissia AI) | Rodada B (reproduzida aqui) | Estável entre A e B? |
 | :--- | :---: | :---: | :---: | :--- |
 | Recall de critério DUT ausente | 100,0% | 100,0% | 100,0% | **Sim** (100%) |
 | Recall@50 de candidatos | 100,0% | 100,0% | 100,0% | **Sim** (100%) |
@@ -40,10 +40,10 @@ Depois da primeira rodada (abaixo), a Spike recebeu ajustes de extração e deci
 
 ---
 
-## Primeira rodada (09/11/2026, antes do ajuste da Spike)
+## Primeira rodada (09/11/2026, antes do ajuste da Tissia AI)
 
 - Rodada: 09/11/2026, repo `tissia-ai`, `IA_PROVEDOR=vertex` (padrão), `IA_TIMEOUT_S=10.0`, bases `0342dab23f9b`.
-- Comando: `uv run python -m evals.run --conjunto sinteticos --decisor gemini` (gerador padrão do CLI `gemini-3.5-flash`; é só rótulo, o modelo real vem da config da Spike). Resultado gravado fora do repo da Spike.
+- Comando: `uv run python -m evals.run --conjunto sinteticos --decisor gemini` (gerador padrão do CLI `gemini-3.5-flash`; é só rótulo, o modelo real vem da config da Tissia AI). Resultado gravado fora do repo da Tissia AI.
 - Comando de controle (sem IA): `IA_PROVEDOR=local uv run python -m evals.run --decisor gemini --gerador gemini-2.5-flash` (e `--decisor jev`).
 - Relatório de referência: `tissia-ai/docs/evals/2026-11-04-decisor.md`.
 
@@ -77,4 +77,4 @@ Não é bug de métrica: o cálculo é correto e distingue os decisores. É que 
 
 ## Recomendação para o deck
 
-Citar os números do Gemini real desta rodada (ou rodar de novo), não os de 04/11: precisão de alerta 63,8% e latência p50 de 8,3 s ficam fora das metas do PRD. Se a meta de 80% de precisão for mantida, a Spike precisa de ajuste antes de a precisão entrar no deck como atingida. Custo por guia só pode ser citado depois de medido.
+Citar os números do Gemini real desta rodada (ou rodar de novo), não os de 04/11: precisão de alerta 63,8% e latência p50 de 8,3 s ficam fora das metas do PRD. Se a meta de 80% de precisão for mantida, a Tissia AI precisa de ajuste antes de a precisão entrar no deck como atingida. Custo por guia só pode ser citado depois de medido.

@@ -69,7 +69,7 @@ POST /bo/v1/clinicas           { tenant: { nome, situacao: 'teste'|'ativa', plan
 
 1. Numa transação `Db.comPlataforma`, cria tenant, clínica, unidades (com `spike.modo = 'desligado'`, padrão do release plan) e o convite; publica `TenantProvisionado` no outbox.
 2. O consumidor `identidade` cria o usuário no realm do PEP (Admin API do Keycloak), sem senha, com a ação obrigatória de definir senha e cadastrar segundo fator, e envia o e-mail do convite (link de 7 dias). O vínculo `administrador` com as unidades é criado no primeiro login, quando o convite é aceito.
-3. Até a SPK-01, o provisionamento da unidade na Spike segue por script (`configurar_clinica.py` com `modo=visivel` explícito, ADR-PEP-0006). O backoffice mostra o lembrete "unidade sem provisionamento na Spike" até a flag sair de `desligado`.
+3. Até a SPK-01, o provisionamento da unidade na Tissia AI segue por script (`configurar_clinica.py` com `modo=visivel` explícito, ADR-PEP-0006). O backoffice mostra o lembrete "unidade sem provisionamento na Tissia AI" até a flag sair de `desligado`.
 
 `POST /bo/v1/clinicas/{tenant_id}/convites` reenvia o convite ou convida outro administrador.
 
@@ -109,7 +109,7 @@ POST /api/v1/admin/acessos-suporte/{id}/decisao   { aprovar: boolean }
 
 ### Visão geral (tela 02, parcial)
 
-`GET /bo/v1/visao-geral` → clínicas por situação, médicos ativos (7 d), unidades por modo da IA e lista "precisa de ação" (acessos pendentes há mais de 24 h, convites expirados, unidades sem provisionamento na Spike, suspensões pendentes de segunda aprovação). Os blocos de saúde da Spike e de negócio ficam com "Em breve" até a B1/B2.
+`GET /bo/v1/visao-geral` → clínicas por situação, médicos ativos (7 d), unidades por modo da IA e lista "precisa de ação" (acessos pendentes há mais de 24 h, convites expirados, unidades sem provisionamento na Tissia AI, suspensões pendentes de segunda aprovação). Os blocos de saúde da Tissia AI e de negócio ficam com "Em breve" até a B1/B2.
 
 ## Segurança e LGPD
 

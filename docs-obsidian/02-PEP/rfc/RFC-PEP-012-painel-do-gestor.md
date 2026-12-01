@@ -19,7 +19,7 @@ origem: tissia/docs/rfc/RFC-PEP-012-painel-do-gestor.md
 
 ## Objetivo
 
-Provar valor em reais: glosa evitada no modo assistido contra a linha de base do modo silencioso, receita esquecida recuperada, aceite das sugestões da IA e produtividade por profissional. É o argumento de venda do PEP e da Spike. Cada número tem definição fixa, mostrada na tela, e é reproduzível a partir dos dados do PEP.
+Provar valor em reais: glosa evitada no modo assistido contra a linha de base do modo silencioso, receita esquecida recuperada, aceite das sugestões da IA e produtividade por profissional. É o argumento de venda do PEP e da Tissia AI. Cada número tem definição fixa, mostrada na tela, e é reproduzível a partir dos dados do PEP.
 
 ## Escopo
 
@@ -116,7 +116,7 @@ CREATE TABLE bi_producao_diaria (             -- grão: unidade × profissional 
 -- Referência global (sem tenant, como TUSS/CID): curada pelo consultor de faturamento (Q2).
 -- Nasce vazia: nenhum código da Tabela 38 é inventado em seed, teste ou exemplo (usar <TABELA38_…>).
 CREATE TABLE bi_mapa_alerta_glosa (
-  alerta_tipo text NOT NULL,                   -- tipo de alerta da Spike
+  alerta_tipo text NOT NULL,                   -- tipo de alerta da Tissia AI
   codigo_glosa text NOT NULL,                  -- Tabela 38 [validar versão]
   vigencia_inicio date NOT NULL, vigencia_fim date,
   validado_por text NOT NULL,                  -- quem conferiu na fonte e quando
@@ -211,7 +211,7 @@ Campos sem dado (antes da RFC-PEP-007, por exemplo) vêm `null`, e a resposta tr
 - Mudar o mapa alerta → Tabela 38 exige `bi:reprocessar` das competências afetadas; o painel mostra "Dados até <data do último recálculo>".
 - Taxas com denominador zero vêm `null` ("sem guias com desfecho"), nunca 0%.
 - Valores em `numeric(12,2)` no banco e em centavos inteiros na API (como o relatório do Marco D).
-- O painel nunca chama a Spike: usa `AnaliseTissiaAi`, decisões e desfechos já gravados no PEP. O relatório de piloto da Spike (Spike RFC-007) serve só para conferência cruzada no piloto.
+- O painel nunca chama a Tissia AI: usa `AnaliseTissiaAi`, decisões e desfechos já gravados no PEP. O relatório de piloto da Tissia AI (Tissia AI RFC-007) serve só para conferência cruzada no piloto.
 
 ## UI
 
@@ -274,7 +274,7 @@ Demo: enquanto existir o ambiente de demonstração (`VITE_AMBIENTE_DEMO=true`),
 | # | Pergunta | Dono | Bloqueia |
 | :--- | :--- | :--- | :--- |
 | Q1 | Linha de base de 3 competências é viável no piloto (o design de produto fala em 30 dias de silencioso)? A amostra mínima de 100 guias com desfecho serve? | Produto | Não (padrão: 3 competências, 100 guias; ajustável na constante) |
-| Q2 | Mapeamento tipo de alerta da Spike → códigos da Tabela 38 | Consultor de faturamento **[validar]** | Fatia 2 (KPI de glosa evitada e relatório da 15) |
+| Q2 | Mapeamento tipo de alerta da Tissia AI → códigos da Tabela 38 | Consultor de faturamento **[validar]** | Fatia 2 (KPI de glosa evitada e relatório da 15) |
 | Q3 | Valor da glosa evitada: valor do item do alerta (padrão desta RFC) ou da guia inteira? | Produto + consultor | Não |
 | Q4 | Período por competência do atendimento (padrão) ou do pagamento? | Gestor do piloto | Não |
 | Q5 | O médico vê os próprios números (sem os dos colegas)? | Produto + CMO | Não (fora da P2) |
@@ -293,7 +293,7 @@ Demo: enquanto existir o ambiente de demonstração (`VITE_AMBIENTE_DEMO=true`),
 
 **Marco D / D4 (09/11/2026): painel de "Glosas que teriam sido evitadas" sobre o lote sintético (telas 15 e 24).**
 
-- Tabela `lote_sintetico_guias` (módulo `faturamento`, com RLS por tenant) semeada por `seed-demo.ts` a partir de `gerarLoteSinteticoDemo()` (`@pep/contracts`): 200 guias sintéticas derivadas dos casos do golden set da Spike (Ortopedia DUT 65/110 e Cardiologia DUT 3/10/38/54) e precificadas pela `TABELA_PRECOS_SINTETICA_CENTAVOS`. Regra determinística de desfecho: `nao_conforme` → `glosada`, `conforme` → `paga`.
+- Tabela `lote_sintetico_guias` (módulo `faturamento`, com RLS por tenant) semeada por `seed-demo.ts` a partir de `gerarLoteSinteticoDemo()` (`@pep/contracts`): 200 guias sintéticas derivadas dos casos do golden set da Tissia AI (Ortopedia DUT 65/110 e Cardiologia DUT 3/10/38/54) e precificadas pela `TABELA_PRECOS_SINTETICA_CENTAVOS`. Regra determinística de desfecho: `nao_conforme` → `glosada`, `conforme` → `paga`.
 - `GET /api/v1/guias/glosa-evitada` (`guias:ler`) agrega em tempo real os totais (`guiasAnalisadas`, `guiasGlosadas`, `comAlertaPrevio`, `valorFaturadoCentavos`, `valorGlosadoCentavos`, `valorEvitavelCentavos`, `taxaGlosaBasePct`, `taxaGlosaSimuladaAssistidoPct`) e as quebras `porMotivo`, `porOperadora` e `porProcedimento`.
 - Telas `/gestao` (`apps/ui/src/pages/PainelGestor.tsx`, tela 24) e `/modos` (`apps/ui/src/pages/Modos.tsx`, tela 15) ligadas à API real, com o selo e aviso obrigatório em destaque: *"Simulação sobre guias sintéticas"*.
 - Fidelidade ao design (G24/E15): o selo amarelo "Simulação sobre guias sintéticas" substitui "Dados ilustrativos" e o aviso completo vai para o rodapé. Sem dados para "Evolução mensal", "Por médico", "Receita esquecida", "Aceite das sugestões" e "Tempo médio de revisão": no lugar entram "Por motivo da glosa", tabela por operadora e KPIs do lote (guias analisadas, valor faturado, cobertura de alertas). Na tela 15 o modo atual é "Assistido" (é o que a demo de fato faz); rádios e opções de comportamento ficam desabilitados até o modo por unidade (D3).

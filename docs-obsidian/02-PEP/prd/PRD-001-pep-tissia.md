@@ -17,11 +17,11 @@ origem: tissia/docs/prd/PRD-001-pep-tissia.md
 **Autor:** Pedro Santana
 **Status:** Aprovado para P0/P1; P2–P3 em refinamento
 
-Fontes: documento "PEP Tissia — Design de Produto e Arquitetura" (06/11/2026), [canvas do design](https://claude.ai/code/artifact/f1aa775e-58db-457c-b094-c147a8d8b48d) (telas 01–26) e a documentação da Spike ([[PRD-IA-001-tissia-ia|Spike PRD-001]], [[manual-integracao-tissia-ia-v1|manual de integração]]).
+Fontes: documento "PEP Tissia — Design de Produto e Arquitetura" (06/11/2026), [canvas do design](https://claude.ai/code/artifact/f1aa775e-58db-457c-b094-c147a8d8b48d) (telas 01–26) e a documentação da Tissia AI ([[PRD-IA-001-tissia-ia|Tissia AI PRD-001]], [[manual-integracao-tissia-ia-v1|manual de integração]]).
 
 ## 1. Tese
 
-Os PEPs atuais (iClinic, Feegow, Amplimed, HiDoctor, MV, Tasy) tratam o faturamento como etapa posterior: o erro nasce no prontuário e só aparece na glosa, 30 a 90 dias depois. O PEP Tissia **fatura a partir da evolução clínica**: cada ato médico já nasce com TUSS, CID, DUT e justificativa validados pela Spike antes de virar guia.
+Os PEPs atuais (iClinic, Feegow, Amplimed, HiDoctor, MV, Tasy) tratam o faturamento como etapa posterior: o erro nasce no prontuário e só aparece na glosa, 30 a 90 dias depois. O PEP Tissia **fatura a partir da evolução clínica**: cada ato médico já nasce com TUSS, CID, DUT e justificativa validados pela Tissia AI antes de virar guia.
 
 **Promessa:** o médico documenta uma vez e a guia sai correta, sem retrabalho do faturista.
 
@@ -31,9 +31,9 @@ Os PEPs atuais (iClinic, Feegow, Amplimed, HiDoctor, MV, Tasy) tratam o faturame
 | :--- | :--- | :--- |
 | 1 | Clínico primeiro, faturamento invisível | O médico nunca preenche campo de faturamento; revisa sugestões |
 | 2 | Prevenção, não correção | Alertas aparecem ao fechar o atendimento, não no fim do mês |
-| 3 | Human-in-the-loop em tudo que a IA toca | Nada vai à operadora sem aceite explícito (Res. CFM nº 2.454/2026 **[validar]**; [[ADR-IA-0008-human-in-the-loop\|Spike ADR-0008]]) |
-| 4 | PII fica no PEP | A Spike recebe só identificadores opacos, sexo e idade ([[ADR-PEP-0005-spike-adapter\|ADR-PEP-0005]]) |
-| 5 | Nunca bloquear o atendimento | Spike lenta ou fora → "análise parcial" e fluxo segue |
+| 3 | Human-in-the-loop em tudo que a IA toca | Nada vai à operadora sem aceite explícito (Res. CFM nº 2.454/2026 **[validar]**; [[ADR-IA-0008-human-in-the-loop\|Tissia AI ADR-0008]]) |
+| 4 | PII fica no PEP | A Tissia AI recebe só identificadores opacos, sexo e idade ([[ADR-PEP-0005-spike-adapter\|ADR-PEP-0005]]) |
+| 5 | Nunca bloquear o atendimento | Tissia AI lenta ou fora → "análise parcial" e fluxo segue |
 | 6 | Tudo auditável | Quem viu, aceitou, editou ou rejeitou cada sugestão fica registrado |
 
 ## 3. Personas
@@ -53,11 +53,11 @@ Os PEPs atuais (iClinic, Feegow, Amplimed, HiDoctor, MV, Tasy) tratam o faturame
 | :--- | :--- | :--- | :--- |
 | Guia certa na origem | % de guias SP/SADT sem alerta `bloqueante` aberto ao entrar na fila do faturista | ≥ 90% | P1 piloto |
 | Revisão rápida | Tempo da abertura do painel de revisão até a decisão (tela 13) | p50 ≤ 15 s | P1 piloto |
-| Sugestões úteis | Taxa de aceite (aceito + editado) / exibidas | ≥ 70% (mesma meta da Spike) | P1 piloto (modo assistido) |
+| Sugestões úteis | Taxa de aceite (aceito + editado) / exibidas | ≥ 70% (mesma meta da Tissia AI) | P1 piloto (modo assistido) |
 | Reduzir glosa | Taxa de glosa (R$ glosado / R$ faturado) vs. baseline do modo silencioso | −30% no piloto **[validar]** com baseline real | P2 |
 | Receita esquecida | Atendimentos sem guia detectados e recuperados / mês | Registrar; meta após baseline | P2 |
 | Não atrapalhar | p95 de carregamento de tela (agenda, prontuário, mesa) | ≤ 1,5 s | P1 |
-| Não atrapalhar | Atendimentos fechados mesmo com Spike degradada | 100% | P1 |
+| Não atrapalhar | Atendimentos fechados mesmo com Tissia AI degradada | 100% | P1 |
 | Adoção | Médicos ativos semanais / médicos com licença | ≥ 80% no piloto | P1–P2 |
 
 ## 5. Escopo por fase e requisitos
@@ -116,7 +116,7 @@ Telas citadas entre parênteses. RFC responsável no [[hub-pep-tissia#telas-do-d
 - **RF-PRO-03** Cada gravação gera versão imutável; após fechar o atendimento, só adendo com autor, data e justificativa ([[ADR-PEP-0007-prontuario-imutavel|ADR-PEP-0007]]).
 - **RF-PRO-04** Menu de comandos `/receita`, `/exame`, `/atestado`, `/encaminhamento` dentro da evolução.
 - **RF-PRO-05** Anexos (PDF, imagem) em armazenamento de objetos, com antivírus e limite de tamanho.
-- **RF-PRO-06** Fechar atendimento dispara `AtendimentoFechado`; se houver pedido de exame/procedimento, cria guia rascunho e chama a Spike.
+- **RF-PRO-06** Fechar atendimento dispara `AtendimentoFechado`; se houver pedido de exame/procedimento, cria guia rascunho e chama a Tissia AI.
 - **RF-PRO-07** Marcação de autoria por trecho (humano × IA) visível na evolução.
 - **RF-PRO-08** Rascunho offline no tablet com sincronização posterior ([[ADR-PEP-0015-offline-prontuario|ADR-PEP-0015]]).
 
@@ -133,7 +133,7 @@ Telas citadas entre parênteses. RFC responsável no [[hub-pep-tissia#telas-do-d
 - **RF-MOD-02** Biblioteca por especialidade: duplicar, versionar, compartilhar entre profissionais (10).
 - **RF-MOD-03** Modelos iniciais para 2 especialidades (Ortopedia e Cardiologia **[validar]** com o piloto), com exame físico estruturado e escores calculados (11).
 
-**Integração Spike (SPK)** — telas 12–15, [[RFC-PEP-005-spike-adapter|RFC-PEP-005]]
+**Integração Tissia AI (SPK)** — telas 12–15, [[RFC-PEP-005-spike-adapter|RFC-PEP-005]]
 
 - **RF-SPK-01** `POST /v1/guias/analisar` ao fechar o atendimento, ao salvar a guia e na conferência do faturista, sempre com o mesmo `guia_ref`.
 - **RF-SPK-02** Pseudonimização: só `paciente.ref`, sexo e idade saem do PEP; nenhum campo extra (contrato `extra="forbid"`).
@@ -148,7 +148,7 @@ Telas citadas entre parênteses. RFC responsável no [[hub-pep-tissia#telas-do-d
 
 - **RF-FAT-01** Guia de consulta e SP/SADT criadas a partir do atendimento, com revisões numeradas.
 - **RF-FAT-02** Mesa do faturista: fila ordenada por risco e prazo, filtros por operadora/status/médico, ação em lote e revalidação (16).
-- **RF-FAT-03** Editor completo de guia com validações TISS locais (obrigatórios, sexo/idade, acessórios/excludentes, quantidades) que funcionam sem a Spike (17).
+- **RF-FAT-03** Editor completo de guia com validações TISS locais (obrigatórios, sexo/idade, acessórios/excludentes, quantidades) que funcionam sem a Tissia AI (17).
 - **RF-FAT-04** Bloqueio do Campo 23 acima de 500 caracteres no editor.
 - **RF-FAT-05** Geração de lote XML TISS 4.03.00 por operadora e unidade, validado contra o XSD oficial antes do download/envio (18).
 - **RF-FAT-06** Gestão de lotes: criação, envio (manual na P1: download do XML), protocolo, status e histórico (18).
@@ -159,19 +159,19 @@ Telas citadas entre parênteses. RFC responsável no [[hub-pep-tissia#telas-do-d
 - **RF-REF-01** Manifesto versionado de cada base da ANS usada pelo PEP (fonte, versão/competência, SHA-256, licença) e XSD TISS 4.03.00 no repositório.
 - **RF-REF-02** Carga idempotente, só da publicação oficial, de campos das guias, domínios TISS (inclui a Tabela 38) e operadoras ativas (CADOP), com histórico de versões.
 - **RF-REF-03** Verificação semanal de defasagem contra a ANS, com alerta no Backoffice (dono da manutenção) e relatório informativo no release; não bloqueia o release.
-- **RF-REF-04** Status das bases do PEP e da Spike visível no Início, na barra superior e no backoffice.
+- **RF-REF-04** Status das bases do PEP e da Tissia AI visível no Início, na barra superior e no backoffice.
 
 **Plataforma (PLT)**
 
 - **RF-PLT-03** Registro de consentimento e base legal por paciente; exportação de dados do titular.
-- **RF-PLT-04** Feature flags por clínica (modo Spike, especialidades, módulos, offline).
+- **RF-PLT-04** Feature flags por clínica (modo Tissia AI, especialidades, módulos, offline).
 
 ### P2 — Ciclo de receita
 
 **Retorno e glosas (RET)** — telas 19, 20, [[RFC-PEP-007-retorno-e-glosas|RFC-PEP-007]]
 
 - **RF-RET-01** Importação do demonstrativo XML e conciliação guia a guia com divergências (19).
-- **RF-RET-02** Envio dos lotes e retornos à Spike (`/v1/tiss/lotes/ingerir`, `/v1/desfechos`) por fila assíncrona.
+- **RF-RET-02** Envio dos lotes e retornos à Tissia AI (`/v1/tiss/lotes/ingerir`, `/v1/desfechos`) por fila assíncrona.
 - **RF-RET-03** Central de glosas por motivo (Tabela 38 **[validar]**), valor e médico, com prazos de recurso (20).
 - **RF-RET-04** Recurso assistido por IA com evidências da evolução (depende de [[SPK-02-recurso-de-glosa|SPK-02]]).
 - **RF-RET-05** Baixa manual de glosa envia desfecho individual.
@@ -224,7 +224,7 @@ Telas citadas entre parênteses. RFC responsável no [[hub-pep-tissia#telas-do-d
 
 ### Fora de escopo (sem fase)
 
-App nativo (a PWA cobre tablet/celular); CID-11; prescrição de controle especial sem ICP; dispensação de farmácia; envio direto de glosa à operadora pela Spike (a Spike não fala com operadoras).
+App nativo (a PWA cobre tablet/celular); CID-11; prescrição de controle especial sem ICP; dispensação de farmácia; envio direto de glosa à operadora pela Tissia AI (a Tissia AI não fala com operadoras).
 
 ## 6. Requisitos não funcionais
 
@@ -232,21 +232,21 @@ App nativo (a PWA cobre tablet/celular); CID-11; prescrição de controle especi
 | :--- | :--- |
 | RNF-01 | **LGPD Art. 11** **[validar]**: base legal de tutela da saúde, minimização, RIPD antes de dado real, direitos do titular, trilha de acesso ([[conformidade-regulatoria\|conformidade]]) |
 | RNF-02 | **Residência de dados:** dado clínico processado e armazenado no Brasil ([[ADR-PEP-0009-hospedagem-gcp-sao-paulo\|ADR-PEP-0009]]) |
-| RNF-03 | **Disponibilidade:** 99,5% mensal na P1; 99,9% como meta da P3. A indisponibilidade da Spike não reduz a do PEP |
-| RNF-04 | **Latência:** p95 ≤ 1,5 s nas telas principais; análise Spike exibida em ≤ 6 s ou cai para "análise parcial" |
+| RNF-03 | **Disponibilidade:** 99,5% mensal na P1; 99,9% como meta da P3. A indisponibilidade da Tissia AI não reduz a do PEP |
+| RNF-04 | **Latência:** p95 ≤ 1,5 s nas telas principais; análise Tissia AI exibida em ≤ 6 s ou cai para "análise parcial" |
 | RNF-05 | **Auditoria:** toda leitura de prontuário e toda decisão sobre IA registradas com usuário, unidade, data e IP; retenção conforme prazo do prontuário **[validar]** |
 | RNF-06 | **Prontuário imutável:** versões e adendos; nunca update/delete de conteúdo clínico |
 | RNF-07 | **Acessibilidade:** WCAG 2.1 AA; navegação por teclado completa; contraste ≥ 4,5:1 |
 | RNF-08 | **Offline:** prontuário editável sem rede no tablet; sincronização sem perda |
 | RNF-09 | **Segurança:** OWASP ASVS L2; criptografia em trânsito e em repouso; MFA para profissionais; chaves por tenant para dados sensíveis |
-| RNF-10 | **Observabilidade:** latência e taxa de degradação da Spike, taxa de aceite, erros de lote, glosa por operadora; logs sem PII nem texto clínico |
-| RNF-11 | **Compatibilidade TISS:** gerar 4.03.00, versão vigente da ANS (competência set/2026); ler 4.03.00 e as versões anteriores que operadoras do piloto ainda usarem **[validar]**; a Spike hoje lê até 4.01.00 ([[SPK-10-tiss-4-03\|SPK-10]]). Revisado em 13/11/2026 ([[ADR-PEP-0012-motor-tiss\|ADR-PEP-0012]]) |
+| RNF-10 | **Observabilidade:** latência e taxa de degradação da Tissia AI, taxa de aceite, erros de lote, glosa por operadora; logs sem PII nem texto clínico |
+| RNF-11 | **Compatibilidade TISS:** gerar 4.03.00, versão vigente da ANS (competência set/2026); ler 4.03.00 e as versões anteriores que operadoras do piloto ainda usarem **[validar]**; a Tissia AI hoje lê até 4.01.00 ([[SPK-10-tiss-4-03\|SPK-10]]). Revisado em 13/11/2026 ([[ADR-PEP-0012-motor-tiss\|ADR-PEP-0012]]) |
 
 ## 7. Dependências externas
 
 | Dependência | Para quê | Fase | Risco |
 | :--- | :--- | :--- | :--- |
-| Spike (`tissia-ai`, API `v1`) | Análise, feedback, desfechos, contratos, esquecidas | P1+ | Lacunas listadas em [[mapeamento-pep-tissia-ia\|spike/README]] |
+| Tissia AI (`tissia-ai`, API `v1`) | Análise, feedback, desfechos, contratos, esquecidas | P1+ | Lacunas listadas em [[mapeamento-pep-tissia-ia\|spike/README]] |
 | Operadoras (webservices TISS) | Elegibilidade, autorização, envio de lote | P2 (manual na P1) | Cada operadora tem particularidades; [[ADR-PEP-0012-motor-tiss\|ADR-PEP-0012]] |
 | PSC ICP-Brasil | Assinatura e login por certificado | P2 | Custo por assinatura; [[ADR-PEP-0011-assinatura-icp-brasil\|ADR-PEP-0011]] |
 | WhatsApp Business API | Lembretes, confirmação, resumo ao paciente | P1 | Aprovação de templates; custo por conversa |
@@ -259,8 +259,8 @@ Catálogo completo em [[integracoes-externas|integracoes.md]].
 | Oferta | Para quem | Referência de preço |
 | :--- | :--- | :--- |
 | PEP Tissia (prontuário, agenda, TISS, financeiro) | Clínicas com convênio | Por médico/mês, a definir após o piloto |
-| Spike como add-on do PEP | Clientes do PEP | +R$ 397–697/médico/mês (valor de upsell da [[PRD-IA-001-tissia-ia\|Spike PRD-001 §8]]) **[validar]** |
-| Spike standalone | PEPs de terceiros, extensão Chrome | Ver [[PRD-002-spike-standalone\|PRD-002]] |
+| Tissia AI como add-on do PEP | Clientes do PEP | +R$ 397–697/médico/mês (valor de upsell da [[PRD-IA-001-tissia-ia\|Tissia AI PRD-001 §8]]) **[validar]** |
+| Tissia AI standalone | PEPs de terceiros, extensão Chrome | Ver [[PRD-002-spike-standalone\|PRD-002]] |
 
 O modo silencioso é argumento de venda: o relatório "glosas que teriam sido evitadas" prova valor antes do cliente pagar o add-on.
 
@@ -273,7 +273,7 @@ O modo silencioso é argumento de venda: o relatório "glosas que teriam sido ev
 | Aprendizado | Nenhum | Loop de desfechos por operadora e TUSS |
 | Receita esquecida | Descoberta no fechamento | Rotina diária automática |
 | Prova de valor | Relatório genérico | Modo silencioso: "estas glosas teriam sido evitadas" |
-| Entrada de clientes | Migração pesada | Extensão Chrome da Spike como porta de entrada |
+| Entrada de clientes | Migração pesada | Extensão Chrome da Tissia AI como porta de entrada |
 
 ## 10. Riscos
 
@@ -281,10 +281,10 @@ O modo silencioso é argumento de venda: o relatório "glosas que teriam sido ev
 | :--- | :--- | :--- |
 | Motor TISS e webservices por operadora mais caros que o previsto | Atrasa P2 | Gerar XML próprio, envio manual na P1, parceiro avaliado para webservices ([[ADR-PEP-0012-motor-tiss\|ADR-PEP-0012]]) |
 | Fadiga de alertas | Médico ignora o painel | Modo silencioso mede antes; severidade; só bloqueante interrompe; meta de aceite ≥ 70% |
-| Vazamento de PII para a Spike | Incidente LGPD | SpikeAdapter único, DTOs estritos, teste de contrato que reprova qualquer campo fora da lista |
-| Spike indisponível | Médico sem análise | Validações TISS locais no PEP; análise parcial; reanálise na conferência do faturista |
+| Vazamento de PII para a Tissia AI | Incidente LGPD | Módulo tissia-ai (TissiaAiClient / TissiaAiService) único, DTOs estritos, teste de contrato que reprova qualquer campo fora da lista |
+| Tissia AI indisponível | Médico sem análise | Validações TISS locais no PEP; análise parcial; reanálise na conferência do faturista |
 | Escopo do MVP grande para 90 dias | Atraso | P1 limitada a 2 especialidades, consulta + SP/SADT, envio manual de lote |
-| Conflito de canal: Spike vendida a concorrentes | Cliente compara | Contrato público `v1` igual para todos; diferencial do PEP é a integração na origem ([[PRD-002-spike-standalone\|PRD-002]]) |
+| Conflito de canal: Tissia AI vendida a concorrentes | Cliente compara | Contrato público `v1` igual para todos; diferencial do PEP é a integração na origem ([[PRD-002-spike-standalone\|PRD-002]]) |
 | Certificação SBIS | Bloqueia venda a hospitais | Requisitos NGS considerados desde P0 (auditoria, assinatura, imutabilidade); certificação na P3 |
 
 ## 11. Perguntas abertas
@@ -298,6 +298,6 @@ O modo silencioso é argumento de venda: o relatório "glosas que teriam sido ev
 | Q5 | Estratégia de migração de concorrentes | Comercial | RFC-PEP-016 | [[ADR-PEP-0016-migracao-de-concorrentes\|ADR-PEP-0016]] |
 | Q6 | Quais 2 especialidades no MVP? (default Ortopedia e Cardiologia) | CMO + piloto | RF-MOD-03 | — |
 | Q7 | Quais 3–5 clínicas-piloto e quais operadoras predominam? | Comercial | Release plan §5 | — |
-| Q8 | Papéis LGPD: clínica controladora, PEP operador, Spike suboperadora? | Jurídico | Dado real | [[conformidade-regulatoria\|conformidade]] |
+| Q8 | Papéis LGPD: clínica controladora, PEP operador, Tissia AI suboperadora? | Jurídico | Dado real | [[conformidade-regulatoria\|conformidade]] |
 | Q9 | Resolução CFM sobre IA citada (nº 2.454/2026) está vigente e com que exigências? | Jurídico + CMO | RF-SPK-04, RF-ASS-02 | **[validar]** |
-| Q10 | Quem configura o modo Spike da clínica enquanto não existe [[SPK-01-api-de-clinicas-e-flags\|SPK-01]]? | Pedro | RF-SPK-07 | [[ADR-PEP-0006-modos-silencioso-assistido\|ADR-PEP-0006]] |
+| Q10 | Quem configura o modo Tissia AI da clínica enquanto não existe [[SPK-01-api-de-clinicas-e-flags\|SPK-01]]? | Pedro | RF-SPK-07 | [[ADR-PEP-0006-modos-silencioso-assistido\|ADR-PEP-0006]] |

@@ -19,7 +19,7 @@ origem: tissia/docs/rfc/RFC-PEP-004-prontuario.md
 
 ## Objetivo
 
-Registro clínico estruturado, imutável e rápido, que já nasce com o que o faturamento precisa (TUSS, CID, evidência DUT) sem que o médico preencha campo de faturamento. O fechamento do atendimento é o gatilho que cria a guia em rascunho e chama a Spike.
+Registro clínico estruturado, imutável e rápido, que já nasce com o que o faturamento precisa (TUSS, CID, evidência DUT) sem que o médico preencha campo de faturamento. O fechamento do atendimento é o gatilho que cria a guia em rascunho e chama a Tissia AI.
 
 ## Escopo
 
@@ -84,7 +84,7 @@ CREATE TABLE evolucao_versoes (
   versao int NOT NULL,
   conteudo jsonb NOT NULL,             -- { soap: {...} } ou { campos: {campo_id: valor} }
   autoria jsonb NOT NULL,              -- [{ caminho, origem: humano|ia_sugerida|ia_editada, analise_id? }]
-  texto_plano text NOT NULL,           -- render para busca e para a Spike
+  texto_plano text NOT NULL,           -- render para busca e para a Tissia AI
   autor_id uuid NOT NULL, criado_em timestamptz NOT NULL DEFAULT now(),
   origem_sync text,                    -- online | offline:<device_id>
   UNIQUE (atendimento_id, versao)
@@ -162,7 +162,7 @@ Definição de campo (JSON validado por schema na publicação):
 - Fechar exige obrigatórios do modelo e ao menos um CID quando houver pedido de convênio (alerta, não bloqueio, se a clínica configurar).
 - Indicação clínica do pedido de exame: contador e bloqueio acima de 500 caracteres (mesmo componente do Campo 23 na RFC-PEP-005).
 - Conflito de edição (duas abas ou offline): a versão do servidor vence; o texto local vira **rascunho de adendo** mostrado ao autor, nunca é descartado em silêncio (ADR-PEP-0015).
-- Sugestão aceita da Spike que altera a evolução (ex.: "inserir citação da radiografia") grava autoria `ia_sugerida`/`ia_editada` com `analise_id`.
+- Sugestão aceita da Tissia AI que altera a evolução (ex.: "inserir citação da radiografia") grava autoria `ia_sugerida`/`ia_editada` com `analise_id`.
 
 ## UI
 
@@ -204,11 +204,11 @@ Definição de campo (JSON validado por schema na publicação):
 - **Desvios assumidos para a demo, a corrigir na P1:**
   - A rota de início é `POST /atendimentos` (e não `/agendamentos/{id}/iniciar`) para evitar dependência circular entre `agenda` e `prontuario`; `/agendamentos/{id}/iniciar` segue só mudando o estado.
   - A guia é criada **na mesma transação** do fechamento, chamando `FaturamentoService`, e não por consumidor do outbox (a infraestrutura de consumidores entra com a RFC-PEP-005). A atualização do agendamento para `atendido` roda em transação própria e é idempotente: refechar corrige falha parcial.
-  - Pedido de exame fica em `pedidos_exame` (módulo `prontuario`), sem a tabela `documentos` genérica, sem receita, atestado ou encaminhamento. O catálogo TUSS é uma constante em `@pep/contracts` (`CATALOGO_TUSS_DEMO`, códigos e termos copiados de `tissia-ai/data/tuss/22_procedimentos.csv`); passa a vir da Spike na RFC-PEP-005.
+  - Pedido de exame fica em `pedidos_exame` (módulo `prontuario`), sem a tabela `documentos` genérica, sem receita, atestado ou encaminhamento. O catálogo TUSS é uma constante em `@pep/contracts` (`CATALOGO_TUSS_DEMO`, códigos e termos copiados de `tissia-ai/data/tuss/22_procedimentos.csv`); passa a vir da Tissia AI na RFC-PEP-005.
   - Sem modelos por especialidade, `autoria` por trecho, adendos, linha do tempo, anexos, offline, log de acesso e Tiptap. O CID fica no conteúdo da evolução (`conteudo.cids`), sem alerta de "pedido de convênio sem CID".
   - Qualquer médico da unidade abre qualquer atendimento (sem restrição por profissional). O autosave salva 3 s após a digitação e ao sair do campo, o que gera mais versões que o necessário.
   - Em dev, o `usuarioId` padrão passou a ser um UUID fixo (`…00d0`), porque as versões da evolução gravam o autor.
-  - Os casos do golden set da Spike ainda não estão no seed (entram no D3, junto com o adapter).
+  - Os casos do golden set da Tissia AI ainda não estão no seed (entram no D3, junto com o adapter).
 
 **Marco D / D2b (08/11/2026): prontuário fiel ao design (tela 05).** O D2 inicial foi refeito para seguir o design (`C05-Prontuario`) e a proposta de IA como diferencial.
 
@@ -216,14 +216,14 @@ Definição de campo (JSON validado por schema na publicação):
 - Editor: Tiptap 3 com schema próprio, no padrão do editor do knowee-v2 (sem StarterKit): `doc` com 4 blocos `soapSecao` (letra S/O/A/P e título), menu `/` por `@tiptap/suggestion` (`/receita`, `/exame`, `/atestado`, `/encaminhamento`), autosave 2 s e ao sair do campo, `UndoRedo`. A marca `ia` guarda a autoria por trecho (`ia_sugerida` vira `ia_editada` ao ser editada) e é persistida em `conteudo.autoria` (RF-PRO-07).
 - `/exame` abre o pedido com TUSS, quantidade e indicação (≤ 500, com contador). `PATCH /atendimentos/{id}/pedidos/{pedidoId}` ajusta só a indicação.
 - `GET /api/v1/pacientes/{id}/linha-do-tempo`.
-- **Desvios:** `/receita`, `/atestado` e `/encaminhamento` ainda só avisam que dependem da tela 08 (documentos). O botão "Iniciar escuta" fica desabilitado até a escuta ambiental (telas 06 e 07). A aba "Modelo" e "Em uso" (medicações) ficam como prévia. Nenhuma sugestão da Spike insere texto no editor hoje; a marca `ia` e a autoria estão prontas para a escuta e a revisão.
+- **Desvios:** `/receita`, `/atestado` e `/encaminhamento` ainda só avisam que dependem da tela 08 (documentos). O botão "Iniciar escuta" fica desabilitado até a escuta ambiental (telas 06 e 07). A aba "Modelo" e "Em uso" (medicações) ficam como prévia. Nenhuma sugestão da Tissia AI insere texto no editor hoje; a marca `ia` e a autoria estão prontas para a escuta e a revisão.
 
 **Marco D / D2c (08/11/2026): documentos do atendimento (tela 08).**
 
 - Tela `/atendimento/:id/documentos` (design `C08-Documentos`): receita, pedido de exame, atestado, resumo ao paciente e encaminhamento (este só aparece ao usar `/encaminhamento`). Os comandos `/receita`, `/atestado` e `/encaminhamento` do editor salvam a evolução e abrem o cartão certo; o cabeçalho do prontuário ganhou o botão "Documentos".
 - Tabela `documentos` (módulo `documentos`): um por tipo e atendimento, `rascunho → revisado → assinado`. Assinado é imutável por API (409) e por trigger (`UPDATE`/`DELETE`, inclusive para o admin). `DocumentoAssinado` vai ao outbox. `PUT /atendimentos/{id}/documentos/{tipo}`, `GET` da lista e `POST .../documentos/assinatura` (um, vários ou todos os pendentes).
 - Receita confere cada item contra as alergias do paciente (`pacientes.alergias`, novo): conflito bloqueia a assinatura (409) e aparece em vermelho. Atestado: CID só com a autorização expressa registrada; afastamento exige dias; o texto da pré-visualização vem da mesma função no cliente e no servidor (`textoAtestado`).
-- **Desvios:** assinatura eletrônica **simples** (sem ICP-Brasil, RFC-PEP-011); receita só "Simples" (controle especial e antimicrobiano ficam desabilitados); sem PDF nem impressão e sem envio por WhatsApp (botões desabilitados, com a razão); sem bulário (alergia por busca de texto no nome do medicamento); uma receita por atendimento; o "Aceitar indicação" do pedido registra a decisão na análise da Spike; "Gerar guia SP/SADT" só informa, porque a guia nasce ao finalizar o atendimento; a geração do resumo por IA entra com a escuta (telas 06 e 07).
+- **Desvios:** assinatura eletrônica **simples** (sem ICP-Brasil, RFC-PEP-011); receita só "Simples" (controle especial e antimicrobiano ficam desabilitados); sem PDF nem impressão e sem envio por WhatsApp (botões desabilitados, com a razão); sem bulário (alergia por busca de texto no nome do medicamento); uma receita por atendimento; o "Aceitar indicação" do pedido registra a decisão na análise da Tissia AI; "Gerar guia SP/SADT" só informa, porque a guia nasce ao finalizar o atendimento; a geração do resumo por IA entra com a escuta (telas 06 e 07).
 
 **Onda 3 do MVP (10/11/2026): adendo, avulso, "quem viu", documentos por paciente, impressão/PDF e modelos por especialidade** ([[release-plan-pep#13-plano-do-mvp-funcional-ondas|release plan §13]]). O **offline (ADR-PEP-0015, RF-PRO-10)** ficou para a próxima parte da onda.
 
@@ -232,7 +232,7 @@ Definição de campo (JSON validado por schema na publicação):
 - **Quem viu (RF-PRO-09):** `GET /atendimentos/{id}/acessos` agrega `prontuario.visualizado` da trilha (uma linha por pessoa, último acesso e total). Visível a quem tem `prontuario:escrever`.
 - **Documentos por paciente:** `GET /pacientes/{id}/documentos` (sem conteúdo clínico) e aba "Documentos" da tela 04.
 - **PDF e impressão (RF-DOC-06):** página A4 `/atendimento/{id}/documentos/{tipo}/imprimir`; o PDF é o do navegador ("Salvar como PDF"), sem gerador no servidor nem `pdf_objeto`. Assinatura eletrônica simples; rascunho sai marcado "não assinado". O envio por WhatsApp segue desabilitado.
-- **Modelos (RF-MOD-01 a 06):** módulo `modelos` (migração `0014`): `modelos`, `modelo_versoes` (publicada é imutável por trigger; só pode ser arquivada) e `modelo_compartilhamentos`; `atendimentos.modelo_versao_id`. API: `GET/POST /modelos`, `GET /modelos/{id}`, `POST /modelos/{id}/duplicar`, `PATCH /modelos/{id}` (ativar/desativar), `POST /modelos/{id}/versoes`, `PUT /modelos/{id}/versoes/{v}`, `POST …/publicar`, compartilhamentos e `GET /modelos/disponiveis`; `PUT /atendimentos/{id}/modelo`. A definição (seções, campos, condição `exibirSe`, escore soma/média com faixas, vínculos de faturamento) é validada em `@pep/contracts`: o rascunho aceita estrutura incompleta, a publicação exige referências corretas. Funções puras (`valorDoEscore`, `campoVisivel`, `obrigatoriosPendentes`, `sugestoesDoModelo`) rodam no cliente e no servidor. Fechar exige os obrigatórios visíveis do modelo (422 com a lista). A evolução guarda `modelo: { versaoId, campos }` (snapshot com rótulos), então o atendimento antigo renderiza com a versão que usou e os valores entram no `texto_plano` e na análise da Spike.
+- **Modelos (RF-MOD-01 a 06):** módulo `modelos` (migração `0014`): `modelos`, `modelo_versoes` (publicada é imutável por trigger; só pode ser arquivada) e `modelo_compartilhamentos`; `atendimentos.modelo_versao_id`. API: `GET/POST /modelos`, `GET /modelos/{id}`, `POST /modelos/{id}/duplicar`, `PATCH /modelos/{id}` (ativar/desativar), `POST /modelos/{id}/versoes`, `PUT /modelos/{id}/versoes/{v}`, `POST …/publicar`, compartilhamentos e `GET /modelos/disponiveis`; `PUT /atendimentos/{id}/modelo`. A definição (seções, campos, condição `exibirSe`, escore soma/média com faixas, vínculos de faturamento) é validada em `@pep/contracts`: o rascunho aceita estrutura incompleta, a publicação exige referências corretas. Funções puras (`valorDoEscore`, `campoVisivel`, `obrigatoriosPendentes`, `sugestoesDoModelo`) rodam no cliente e no servidor. Fechar exige os obrigatórios visíveis do modelo (422 com a lista). A evolução guarda `modelo: { versaoId, campos }` (snapshot com rótulos), então o atendimento antigo renderiza com a versão que usou e os valores entram no `texto_plano` e na análise da Tissia AI.
 - UI: Biblioteca (`/modelos`, tela 10) com filtro, duplicar, compartilhar, ativar/desativar e "nova versão"; Construtor (`/modelos/:id`, tela 09) com seções e campos reordenáveis por `@dnd-kit` (mouse, toque e teclado), propriedades, vínculos, desfazer (`Ctrl Z`) e pré-visualização ao vivo; aba "Modelo" do prontuário (tela 11) com formulário, escores calculados e sugestões. "Modelos" entrou no menu (grupo Plataforma): o design só alcança a biblioteca por Configurações.
 - **Desvios e pendências:**
   - **Catálogo por clínica:** os pacotes (Ortopedia: joelho e coluna lombar; Cardiologia: consulta e risco) são copiados para cada clínica na primeira leitura da biblioteca, em vez de `tenant_id NULL` com policy própria, para manter a RLS uniforme. São **estrutura de exemplo**: sem vínculo de CID/TUSS e sem escores validados (nenhum código inventado), marcados "Aguardando revisão do CMO" até a curadoria (pergunta 3 segue aberta). Vínculos aceitam `<CID_…>`/`<TUSS_…>` como marcador e a sugestão só vira ação com CID válido.
@@ -259,4 +259,4 @@ Definição de campo (JSON validado por schema na publicação):
 **Indicação clínica única por atendimento (19/11/2026, status: em implementação).** Ver [[plano-guia-indicacao-unica-e-autopreenchimento|plano]] e [[ADR-PEP-0027-indicacao-clinica-unica-por-atendimento|ADR-PEP-0027]].
 
 - **Já entregue na fundação (`feat/guia-fundacao`, commit `dc4ae7b`):** coluna `atendimentos.indicacao_pedidos` (`text`, `CHECK` 1..500, migração `0047`), contratos aditivos em `@pep/contracts` (`Atendimento.indicacaoPedidos`, `CriarPedidoExame.indicacaoClinica` opcional, `DefinirIndicacaoPedidosSchema`) e *fallback* de leitura `a.indicacaoPedidos ?? pedidos[0]?.indicacaoClinica ?? null` em `ProntuarioService.montar` (sem *backfill* SQL por causa do RLS forçado).
-- **Implementado (fatias G1 e G2; validado em 20/11/2026: API 437/437 testes e e2e:demo 42/42):** rota `PUT /api/v1/atendimentos/{id}/indicacao-pedidos`, herança automática ao criar pedido sem `indicacaoClinica` (mantendo cópia em `pedidos_exame.indicacao_clinica`), propagação ao editar pedido, preenchimento do Campo 23 da revisão 1 em `ProntuarioService.fechar`, leitura da indicação do atendimento no envio à Spike (sem alterar o contrato HTTP `indicacao_clinica`) e unificação da UI nas telas 05a–08 (um campo de indicação por atendimento; pedidos só com exame e quantidade).
+- **Implementado (fatias G1 e G2; validado em 20/11/2026: API 437/437 testes e e2e:demo 42/42):** rota `PUT /api/v1/atendimentos/{id}/indicacao-pedidos`, herança automática ao criar pedido sem `indicacaoClinica` (mantendo cópia em `pedidos_exame.indicacao_clinica`), propagação ao editar pedido, preenchimento do Campo 23 da revisão 1 em `ProntuarioService.fechar`, leitura da indicação do atendimento no envio à Tissia AI (sem alterar o contrato HTTP `indicacao_clinica`) e unificação da UI nas telas 05a–08 (um campo de indicação por atendimento; pedidos só com exame e quantidade).

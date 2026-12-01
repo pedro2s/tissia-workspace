@@ -27,12 +27,12 @@ Cobrar clínicas sem planilha: plano versionado, assinatura por tenant, faturas 
 - `assinaturas` por tenant (plano_versao, ciclo, início, renovação, situação) e `faturas` (competência, médicos faturados, valor, vencimento, forma, situação).
 - Contagem de médicos ativos na competência a partir de `uso_diario` (RFC-PEP-018).
 - Régua: aviso no PEP em D+5, bloqueio de **novos usuários** em D+30. Prontuário, atendimento e IA nunca são bloqueados.
-- KPIs: MRR, ARR, cancelamento mensal, em atraso e margem após custo de IA (custo vindo da `/ops/v1` da Spike na B2; até lá, "—").
+- KPIs: MRR, ARR, cancelamento mensal, em atraso e margem após custo de IA (custo vindo da `/ops/v1` da Tissia AI na B2; até lá, "—").
 
 ## Fora
 
 - Emissão de NFS-e e gateway (boleto, PIX, cartão): avaliar um provedor (Asaas, Iugu, Stripe BR) **[validar]**. O backoffice guarda o id externo e recebe a situação por webhook.
-- Cobrança de integradores da Spike (PRD-002; SPK-05 `uso_mensal`).
+- Cobrança de integradores da Tissia AI (PRD-002; SPK-05 `uso_mensal`).
 
 ## Perguntas abertas
 

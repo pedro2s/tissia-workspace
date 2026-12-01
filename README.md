@@ -21,14 +21,14 @@ tissia-workspace/
 │   └── 04-adrs/              # Decisões arquiteturais (ADR-PEP-* e ADR-IA-*)
 ├── projetos/                 # Symlinks para os repositórios de código ativo
 │   ├── PEP/                  # -> /home/pedro/dev/pedro/tissia (Monorepo TypeScript)
-│   └── tissia-ia/            # -> /home/pedro/dev/pedro/tissia-ai (Motor de IA FastAPI)
+│   └── tissia-ai/            # -> /home/pedro/dev/pedro/tissia-ai (Motor de IA FastAPI)
 └── referencias/              # Projetos e tabelas de referência (READ-ONLY ESTRITO)
     ├── tiss/                 # -> /home/pedro/dev/pedro/tiss (Biblioteca/MCP/CLI e schemas TISS/ANS)
     ├── tissia-ai-tunning/    # -> /home/pedro/dev/pedro/tissia-ai-tunning (Tabelas TUSS/ANS e XSDs TISS v4.03.00)
     └── pep-medscribe-api-legado/ # -> /home/pedro/dev/pedro/pep-medscribe-api (API NestJS legada arquivada)
 ```
 
-> **Observação:** Os diretórios dentro de `projetos/` e `referencias/` são *symlinks* para os repositórios Git irmãos locais. Os diretórios em `referencias/` e `projetos/tissia-ia/.docs/` são estritamente **somente leitura (`Read-Only`)**.
+> **Observação:** Os diretórios dentro de `projetos/` e `referencias/` são *symlinks* para os repositórios Git irmãos locais. Os diretórios em `referencias/` e `projetos/tissia-ai/.docs/` são estritamente **somente leitura (`Read-Only`)**.
 
 ---
 
@@ -37,11 +37,11 @@ tissia-workspace/
 | Componente | Caminho | Stack Principal | Papel no Ecossistema |
 | :--- | :--- | :--- | :--- |
 | **Documentação Central** | `docs-obsidian/` | Markdown + Obsidian WikiLinks + YAML | Fonte única da verdade para arquitetura, contratos HTTP, PRDs, RFCs e ADRs |
-| **PEP — Backend (`@pep/api`)** | `projetos/PEP/apps/api` | NestJS 12 (`api` + `worker`), Drizzle ORM, PostgreSQL 16 + RLS, Redis/BullMQ | Domínio clínico, agenda, prontuário imutável, faturamento TISS e `SpikeAdapter` (`modulos/tissia-ai`) |
+| **PEP — Backend (`@pep/api`)** | `projetos/PEP/apps/api` | NestJS 12 (`api` + `worker`), Drizzle ORM, PostgreSQL 16 + RLS, Redis/BullMQ | Domínio clínico, agenda, prontuário imutável, faturamento TISS e `TissiaAiClient`/`TissiaAiService` (`modulos/tissia-ai`) |
 | **PEP — UI (`@pep/ui`)** | `projetos/PEP/apps/ui` | React 18, Vite 5, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, React Router, `nuqs`, PWA | Interface clínica e de faturamento |
-| **PEP — Backoffice (`@pep/backoffice`)** | `projetos/PEP/apps/backoffice` | React, Vite, TypeScript | Operação interna da plataforma e da Spike, sem acesso a dados clínicos |
+| **PEP — Backoffice (`@pep/backoffice`)** | `projetos/PEP/apps/backoffice` | React, Vite, TypeScript | Operação interna da plataforma e do Tissia AI, sem acesso a dados clínicos |
 | **PEP — Contratos (`@pep/contracts`)** | `projetos/PEP/packages/contracts` | TypeScript + Zod `.strict()` | Schemas isomórficos compartilhados entre `@pep/ui` e `@pep/api` e erros RFC 9457 |
-| **Motor de IA (`tissia-ia`)** | `projetos/tissia-ia` | Python 3.12, FastAPI, Pydantic v2 (`extra="forbid"`), SQLAlchemy 2 + Alembic, PostgreSQL (`pgvector`/`pg_trgm`), Vertex AI (Gemini 3.x) | API REST `v1` anti-glosa, validador DUT, justificativa Campo 23, sugestão TUSS/CID, preditivo, Scribe e catálogos |
+| **Motor de IA (`tissia-ai`)** | `projetos/tissia-ai` | Python 3.12, FastAPI, Pydantic v2 (`extra="forbid"`), SQLAlchemy 2 + Alembic, PostgreSQL (`pgvector`/`pg_trgm`), Vertex AI (Gemini 3.x) | API REST `v1` anti-glosa, validador DUT, justificativa Campo 23, sugestão TUSS/CID, preditivo, Scribe e catálogos |
 
 ---
 
@@ -86,10 +86,10 @@ pnpm --filter @pep/api test
 pnpm --filter @pep/api openapi
 ```
 
-### Motor de IA (`projetos/tissia-ia`)
+### Motor de IA (`projetos/tissia-ai`)
 
 ```bash
-cd projetos/tissia-ia
+cd projetos/tissia-ai
 
 # Testes unitários e de integração
 uv run pytest

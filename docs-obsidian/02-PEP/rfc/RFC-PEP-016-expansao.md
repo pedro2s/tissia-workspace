@@ -25,7 +25,7 @@ Agrupar o que o roadmap põe na Fase 3. Cada item vira RFC própria quando a P2 
 
 ### 1. Internação
 
-- Guias de solicitação e resumo de internação, honorários; prorrogação. A Spike já aceita `tipo_guia: "internacao"` em `POST /v1/guias/analisar`.
+- Guias de solicitação e resumo de internação, honorários; prorrogação. A Tissia AI já aceita `tipo_guia: "internacao"` em `POST /v1/guias/analisar`.
 - Censo de leitos, evolução multiprofissional (enfermagem, prescrição hospitalar) **[validar escopo: hospital pequeno vs. day-hospital]**.
 - Depende de: modelo de atendimento com episódio longo (estender RFC-PEP-004).
 
@@ -60,7 +60,7 @@ Agrupar o que o roadmap põe na Fase 3. Cada item vira RFC própria quando a P2 
 
 - Importadores por arquivo (ADR-PEP-0016) para iClinic, Feegow, Amplimed, HiDoctor: pacientes, agenda futura, histórico clínico como documento legado somente leitura (não vira evolução editável).
 - Validação e relatório de importação; deduplicação de pacientes; consentimento e base legal da migração (clínica controladora).
-- Extensão Chrome da Spike (Spike RFC-010) como porta de entrada que leva ao PEP.
+- Extensão Chrome da Tissia AI (Tissia AI RFC-010) como porta de entrada que leva ao PEP.
 
 ## Riscos
 

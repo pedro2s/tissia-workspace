@@ -30,7 +30,7 @@ Dar ao PEP, desde a P1, o que é transversal e caro de adicionar depois: autoriz
 - Permissões com escopo, como na tela 25: `prontuario.ver` (`proprios | todos | resumo | nao`), `evolucao.editar_assinar`, `agenda` (`propria | todas | ver`), `guias.editar` (`revisar | sim | ver | nao`), `lotes.gerar_enviar`, `financeiro` (`proprio | ver | sim`), `dado_mascarado.revelar` (`com_motivo | nao`).
 - Avaliação no backend (guard NestJS por rota + filtro de escopo na query); a UI só esconde. RLS garante o tenant (ADR-PEP-0003); escopo "próprios" é filtro de aplicação por `profissional_id`.
 - Administrador exige MFA com chave física (WebAuthn, ADR-PEP-0010).
-- Faturista: o backend acessa a evolução para mandar à Spike (`evolucao_clinica`), mas o perfil vê só o resumo necessário à guia (Spike `validacao_tissia_ai.md` Q2).
+- Faturista: o backend acessa a evolução para mandar à Tissia AI (`evolucao_clinica`), mas o perfil vê só o resumo necessário à guia (Tissia AI `validacao_tissia_ai.md` Q2).
 
 ### 1.2 Trilha de auditoria imutável
 
@@ -44,7 +44,7 @@ Dar ao PEP, desde a P1, o que é transversal e caro de adicionar depois: autoriz
 ### 1.3 Consentimentos
 
 - `Consentimento` (paciente, finalidade, termo/versão, canal, decisão, data, revogado_em). Finalidades na P1: comunicação por WhatsApp (opt-in no cadastro), pesquisa com dados anonimizados (opcional, revogável). Escuta ambiental com IA entra com a RFC-PEP-013 (termo pedido antes de cada gravação).
-- Tratamento para tutela da saúde e para a Spike não depende de consentimento (base legal LGPD art. 11, II, f **[validar com jurídico]**), mas a pseudonimização é sempre ativa (ADR-PEP-0005) e mostrada como "Ativa" na tela 25.
+- Tratamento para tutela da saúde e para a Tissia AI não depende de consentimento (base legal LGPD art. 11, II, f **[validar com jurídico]**), mas a pseudonimização é sempre ativa (ADR-PEP-0005) e mostrada como "Ativa" na tela 25.
 
 ### 1.4 Direitos do titular e encarregado
 
@@ -60,28 +60,28 @@ Dar ao PEP, desde a P1, o que é transversal e caro de adicionar depois: autoriz
 | Trilha de auditoria | ≥ prazo do prontuário | Partições antigas em armazenamento frio |
 | Áudio de escuta | Zero (descartado após transcrição) | RFC-PEP-013 |
 | Arquivos XML TISS | Prazo fiscal/contratual **[validar]** | Object storage com lifecycle |
-| Tabela de vínculo Spike (`paciente_ref`) | Enquanto o paciente existir | Cifrada (1.6) |
+| Tabela de vínculo Tissia AI (`paciente_ref`) | Enquanto o paciente existir | Cifrada (1.6) |
 
 ### 1.6 Chaves por tenant
 
-- Envelope encryption: KEK por tenant no Cloud KMS (ADR-PEP-0009), DEKs para colunas sensíveis (CPF, CNS, carteirinha, telefone, sal do HMAC da Spike, certificados A1) cifradas na aplicação.
+- Envelope encryption: KEK por tenant no Cloud KMS (ADR-PEP-0009), DEKs para colunas sensíveis (CPF, CNS, carteirinha, telefone, sal do HMAC da Tissia AI, certificados A1) cifradas na aplicação.
 - Rotação anual da KEK; re-cifragem preguiçosa das DEKs. Exclusão do tenant = destruição da KEK (crypto-shredding) após o período de guarda.
 - Mascaramento por padrão na UI (tela 04: `•••.•••.•••-41`); revelar = permissão + motivo + evento de auditoria.
 
 ### 1.7 RIPD
 
-Relatório de Impacto produzido antes do piloto com dado real, cobrindo PEP e o compartilhamento pseudonimizado com a Spike (papéis: clínica controladora; PEP operadora; Spike suboperadora quando vendida separadamente **[validar com jurídico]**). Ver [[conformidade-regulatoria|conformidade]].
+Relatório de Impacto produzido antes do piloto com dado real, cobrindo PEP e o compartilhamento pseudonimizado com a Tissia AI (papéis: clínica controladora; PEP operadora; Tissia AI suboperadora quando vendida separadamente **[validar com jurídico]**). Ver [[conformidade-regulatoria|conformidade]].
 
 ### 1.8 Painel de integrações (somente leitura na P1)
 
-Status de Spike (ativa/degradada, `versao_bases`, latência média), webservice TISS por operadora, WhatsApp, certificados ICP (vencimento). Configuração da Spike por unidade (modo silencioso/assistido) fica na tela 15 (RFC-PEP-005).
+Status de Tissia AI (ativa/degradada, `versao_bases`, latência média), webservice TISS por operadora, WhatsApp, certificados ICP (vencimento). Configuração da Tissia AI por unidade (modo silencioso/assistido) fica na tela 15 (RFC-PEP-005).
 
 ### Critérios de aceite (núcleo)
 
 - [ ] Toda rota com dado clínico tem guard de permissão; teste de matriz perfil × rota gerado a partir da tabela de permissões.
 - [ ] Abrir prontuário sem conseguir gravar auditoria → 503, e nada é retornado.
 - [ ] Verificador de cadeia detecta alteração de qualquer linha (teste que adultera um evento).
-- [ ] Nenhum evento de auditoria nem log contém texto clínico ou PII (teste com PII sintética, como a Spike faz).
+- [ ] Nenhum evento de auditoria nem log contém texto clínico ou PII (teste com PII sintética, como a Tissia AI faz).
 - [ ] Revelar CPF sem motivo → 422; com motivo → evento `cpf.revelado`.
 - [ ] Usuário de um tenant não lê nada de outro, mesmo com bug na aplicação (teste de RLS com conexão sem `tenant_id` setado → zero linhas).
 
@@ -102,7 +102,7 @@ Status de Spike (ativa/degradada, `versao_bases`, latência média), webservice 
 
 | # | Pergunta | Dono |
 | :--- | :--- | :--- |
-| Q1 | Papéis LGPD e base legal do compartilhamento com a Spike | Jurídico |
+| Q1 | Papéis LGPD e base legal do compartilhamento com a Tissia AI | Jurídico |
 | Q2 | Prazos de guarda de prontuário e XML | Jurídico **[validar]** |
 | Q3 | Escopo "próprios" inclui pacientes atendidos por outro profissional da mesma equipe? | CMO |
 

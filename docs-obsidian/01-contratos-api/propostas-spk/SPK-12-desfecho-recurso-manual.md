@@ -17,11 +17,11 @@ origem: tissia/docs/spike/SPK-12-desfecho-recurso-manual.md
 
 ## Objetivo
 
-Permitir registrar na Spike o desfecho de um recurso de glosa criado manualmente no PEP (sem `recurso_id` gerado pela [[SPK-02-recurso-de-glosa|SPK-02]]), preservando o registro original da glosa para o modelo preditivo.
+Permitir registrar no Tissia AI o desfecho de um recurso de glosa criado manualmente no PEP (sem `recurso_id` gerado pela [[SPK-02-recurso-de-glosa|SPK-02]]), preservando o registro original da glosa para o modelo preditivo.
 
 ## Motivação
 
-Na Spike, `POST /v1/analises/{id}/desfecho` realiza um upsert por análise (`_upsert_desfecho`). Se o PEP enviar o resultado de um recurso revertido por esse endpoint, o registro da glosa original é sobrescrito por `pago`, apagando o sinal histórico de que a guia foi glosada antes da reversão. A [[SPK-02-recurso-de-glosa|SPK-02]] prevê `POST /v1/glosas/recurso/{id}/desfecho` apenas para recursos com `tissia_ai_recurso_id`, deixando os recursos manuais sem canal próprio.
+No Tissia AI, `POST /v1/analises/{id}/desfecho` realiza um upsert por análise (`_upsert_desfecho`). Se o PEP enviar o resultado de um recurso revertido por esse endpoint, o registro da glosa original é sobrescrito por `pago`, apagando o sinal histórico de que a guia foi glosada antes da reversão. A [[SPK-02-recurso-de-glosa|SPK-02]] prevê `POST /v1/glosas/recurso/{id}/desfecho` apenas para recursos com `tissia_ai_recurso_id`, deixando os recursos manuais sem canal próprio.
 
 ## Contrato proposto
 
@@ -42,7 +42,7 @@ Na Spike, `POST /v1/analises/{id}/desfecho` realiza um upsert por análise (`_up
 
 - `resultado`: `revertido_total` | `revertido_parcial` | `mantido`.
 - `recurso_ref`: identificador estável do recurso no PEP para idempotência (`Idempotency-Key` / upsert por `recurso_ref`).
-- A Spike grava o desfecho do recurso em tabela própria de reversões vinculada à análise/guia, **sem** alterar o status original de glosa em `desfechos`.
+- O Tissia AI grava o desfecho do recurso em tabela própria de reversões vinculada à análise/guia, **sem** alterar o status original de glosa em `desfechos`.
 
 ### Response 204
 

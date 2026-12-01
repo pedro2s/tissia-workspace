@@ -292,7 +292,7 @@ Rotas canônicas da RFC-PEP-015: `/atendimentos/:id/revisao` (07), `/atendimento
 
 ## Segurança e LGPD
 
-- Ao PSC só vão hashes dos atributos assinados; nunca o PDF, texto clínico ou dado do paciente. Teste do adaptador confere o corpo das requisições (mesmo padrão do teste do SpikeAdapter).
+- Ao PSC só vão hashes dos atributos assinados; nunca o PDF, texto clínico ou dado do paciente. Teste do adaptador confere o corpo das requisições (mesmo padrão do teste do Módulo tissia-ai (TissiaAiClient / TissiaAiService)).
 - Tokens de sessão do PSC e PFX de A1 cifrados com DEK do tenant (envelope com Cloud KMS, RFC-PEP-014); decifrados só no worker, em memória, durante a operação. Senha de A1 nunca persistida nem logada.
 - Logs com ids, `erro_codigo` e latência; nunca hash do conteúdo junto com id de paciente, nunca token, nunca corpo de requisição.
 - Auditoria (`auditoria_eventos`): `certificado.conectado`, `certificado.removido`, `assinatura.solicitada`, `assinatura.concluida`, `assinatura.falhou`, `assinatura.pdf_baixado`, `assinatura.config_alterada`.

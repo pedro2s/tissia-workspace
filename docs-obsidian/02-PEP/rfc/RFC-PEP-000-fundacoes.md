@@ -56,7 +56,7 @@ Estruturar o monorepo `tissia` (`apps/api`, `apps/ui`, `packages/contracts`, `pa
  ┌──────────────────────── @pep/api (NestJS 12 + Drizzle, Cloud Run) ──────────────────┐
  │ identidade · organizacao · pacientes · agenda · prontuario · documentos · modelos   │
  │ faturamento · retorno · contratos · financeiro · assinatura · notificacoes          │
- │ auditoria · integracoes · bi · spike (SpikeAdapter)                                 │
+ │ auditoria · integracoes · bi · spike (Módulo tissia-ai (TissiaAiClient / TissiaAiService))                                 │
  │            │ transação Drizzle = escrita + outbox (set_config RLS)                  │
  └────────────┼───────────────────────────────┬───────────────────────────────────────┘
               ▼                               ▼
@@ -69,11 +69,11 @@ Estruturar o monorepo `tissia` (`apps/api`, `apps/ui`, `packages/contracts`, `pa
                                  │
         ┌────────────────────────┼─────────────────────────────┐
         ▼                        ▼                              ▼
- [Spike / Tissia IA v1]  [Operadoras TISS (P2)]   [WhatsApp, PSC ICP, e-mail]
+ [Tissia AI / Tissia IA v1]  [Operadoras TISS (P2)]   [WhatsApp, PSC ICP, e-mail]
 ```
 
 - Uma imagem para `@pep/api`, dois modos de execução: `api` (HTTP) e `worker` (consumidores BullMQ + relay do outbox). Ambos no Cloud Run; o worker com instância mínima 1.
-- Toda chamada externa sai de um módulo `integracoes`/`spike` e roda em worker, exceto `POST /v1/guias/analisar` da Spike, que é síncrono por desenho (RFC-PEP-005).
+- Toda chamada externa sai de um módulo `integracoes`/`spike` e roda em worker, exceto `POST /v1/guias/analisar` da Tissia AI, que é síncrono por desenho (RFC-PEP-005).
 
 ### Monorepo e módulos (`ADR-PEP-0018`)
 
@@ -112,8 +112,8 @@ Regras de dependência:
 | Nível | O que é | Isolamento |
 | :--- | :--- | :--- |
 | Tenant | Contrato comercial (grupo de clínicas) | RLS em todas as tabelas (`tenant_id`) |
-| Clínica | CNPJ prestador | Coluna `clinica_id`; filtro por permissão e sal do HMAC da Spike |
-| Unidade | Local de atendimento; `clinica_ref` da Spike | Coluna `unidade_id`; escopo do perfil |
+| Clínica | CNPJ prestador | Coluna `clinica_id`; filtro por permissão e sal do HMAC da Tissia AI |
+| Unidade | Local de atendimento; `clinica_ref` da Tissia AI | Coluna `unidade_id`; escopo do perfil |
 
 ```sql
 ALTER TABLE <tabela> ENABLE ROW LEVEL SECURITY;
@@ -133,7 +133,7 @@ CREATE POLICY tenant_isolation ON <tabela>
 
 - Configuração tipada e validada no startup com `zod`. Variável faltando = processo não sobe.
 - Segredos no Secret Manager, montados como variável de ambiente pelo Cloud Run. Nada em repo nem em imagem.
-- Chave de API da Spike é por ambiente; sal do `paciente.ref` é por clínica (`clinica_id`) e chaves de criptografia de campo são por tenant no Secret Manager/KMS (ADR-PEP-0005, RFC-PEP-014).
+- Chave de API da Tissia AI é por ambiente; sal do `paciente.ref` é por clínica (`clinica_id`) e chaves de criptografia de campo são por tenant no Secret Manager/KMS (ADR-PEP-0005, RFC-PEP-014).
 
 ### Migrações
 
@@ -186,28 +186,28 @@ Eventos canônicos (payload mínimo: `tenant_id`, ids, códigos):
 | Base | `/api/v1`, JSON, `camelCase` nos DTOs públicos, datas ISO 8601 com fuso |
 | Auth | `Authorization: Bearer <access token OIDC>`; tenant e unidade ativa vêm do token, nunca do corpo |
 | Erros | RFC 9457: `{ type, title, status, detail, instance, errors? }`; `type` é URI estável por erro de domínio |
-| Validação | Schemas `zod` com `.strict()` vindos de `@pep/contracts` validados por `ZodValidationPipe` global (campo extra ou inválido = 422 com `{ campo, mensagem }`, mesmo espírito da Spike) |
+| Validação | Schemas `zod` com `.strict()` vindos de `@pep/contracts` validados por `ZodValidationPipe` global (campo extra ou inválido = 422 com `{ campo, mensagem }`, mesmo espírito da Tissia AI) |
 | Paginação | `?limite=50&cursor=<opaco>` → `{ itens, proximoCursor }`; sem `offset` |
 | Idempotência | `Idempotency-Key` em POST de criação; resposta guardada 24 h em Redis por (tenant, rota, chave) |
 | Concorrência | `ETag`/`If-Match` em recursos editáveis (guia, agenda) → 412 em conflito |
 | OpenAPI | Gerado pelo `@nestjs/swagger` a partir dos DTOs Zod (`z.toJSONSchema()`); snapshot em `apps/api/openapi/openapi.json`; mudança exige revisão |
 | Contratos na UI | `@pep/ui` importa diretamente schemas e tipos de `@pep/contracts` (formulários e cliente HTTP tipado), sem código duplicado |
-| Correlação | `X-Request-Id` aceito ou gerado; propagado para logs, traces e chamadas à Spike |
+| Correlação | `X-Request-Id` aceito ou gerado; propagado para logs, traces e chamadas à Tissia AI |
 
 ### Observabilidade
 
 - Logs JSON (pino) com `request_id`, `tenant_id`, `usuario_id`, rota, status, latência. Redação por lista de permissão: só campos marcados como seguros são logados. Corpo de request/response nunca.
-- Traces OpenTelemetry → Cloud Trace. Spans de chamada à Spike com atributos `analise_id`, `degradado`, `latencia_ms`.
-- Métricas (OpenTelemetry → Cloud Monitoring): latência p50/p95 por rota, erros 5xx, profundidade das filas, idade do outbox mais antigo, latência e taxa de `degradado` da Spike, taxa de aceite de sugestões.
+- Traces OpenTelemetry → Cloud Trace. Spans de chamada à Tissia AI com atributos `analise_id`, `degradado`, `latencia_ms`.
+- Métricas (OpenTelemetry → Cloud Monitoring): latência p50/p95 por rota, erros 5xx, profundidade das filas, idade do outbox mais antigo, latência e taxa de `degradado` da Tissia AI, taxa de aceite de sugestões.
 - Health: `/healthz` (processo) e `/readyz` (Postgres e Redis).
-- Alertas iniciais: outbox pendente > 5 min; fila de mortos > 0; 5xx > 1% em 15 min; p95 da Spike > 6 s em 15 min.
+- Alertas iniciais: outbox pendente > 5 min; fila de mortos > 0; 5xx > 1% em 15 min; p95 da Tissia AI > 6 s em 15 min.
 
 ### CI/CD e ambientes
 
 | Ambiente | Uso | Deploy |
 | :--- | :--- | :--- |
-| local | Desenvolvimento | `docker compose` (Postgres, Redis, Keycloak); Spike local ou `staging` |
-| `staging` | Integração, E2E, homologação com a Spike `staging` | Automático a cada merge em `main` (filtrado por app alterado via Turborepo) |
+| local | Desenvolvimento | `docker compose` (Postgres, Redis, Keycloak); Tissia AI local ou `staging` |
+| `staging` | Integração, E2E, homologação com a Tissia AI `staging` | Automático a cada merge em `main` (filtrado por app alterado via Turborepo) |
 | `prod` | Clínicas | Tags `ui-vX.Y.Z` e `api-vX.Y.Z` + aprovação manual |
 
 Pipeline (GitHub Actions + Workload Identity Federation): `pnpm install --frozen-lockfile`, `pnpm turbo run lint typecheck deps test build`, testes de integração com Postgres e Redis reais, checagem de RLS, diff do snapshot OpenAPI, `pnpm audit`, build da imagem no Artifact Registry, migração e deploy.
@@ -240,7 +240,7 @@ Sem tela própria. `@pep/ui` importa schemas, tipos e constantes de `@pep/contra
 | # | Pergunta | Bloqueia |
 | :--- | :--- | :--- |
 | Q1 | _(Resolvida: ADR-PEP-0009 aceita em GCP `southamerica-east1`)_ | — |
-| Q2 | Tenant = grupo econômico ou CNPJ? (impacta faturamento por clínica e contratos; sal da Spike já fixado por `clinica_id`) | Modelo de tenancy |
+| Q2 | Tenant = grupo econômico ou CNPJ? (impacta faturamento por clínica e contratos; sal da Tissia AI já fixado por `clinica_id`) | Modelo de tenancy |
 | Q3 | Workers no Cloud Run bastam para o volume de lotes XML, ou GKE/Cloud Run Jobs para tarefas longas? | Ingestão de retorno (P2) |
 
 ## Notas de implementação

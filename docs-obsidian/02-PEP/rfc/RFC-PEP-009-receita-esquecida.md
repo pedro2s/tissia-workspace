@@ -19,22 +19,22 @@ origem: tissia/docs/rfc/RFC-PEP-009-receita-esquecida.md
 
 ## Objetivo
 
-Todo dia, cruzar os atendimentos realizados com as guias e cobranças emitidas e mostrar o que foi feito e não cobrado, com valor em risco e prazo de envio, para que o faturista gere a guia faltante com 1 clique e revisão humana. A detecção básica é local e funciona com a Spike desligada; a Spike entra como segunda opinião (histórico de guias fora do PEP) e como fonte clínica (procedimento citado na evolução e ausente da guia).
+Todo dia, cruzar os atendimentos realizados com as guias e cobranças emitidas e mostrar o que foi feito e não cobrado, com valor em risco e prazo de envio, para que o faturista gere a guia faltante com 1 clique e revisão humana. A detecção básica é local e funciona com a Tissia AI desligada; a Tissia AI entra como segunda opinião (histórico de guias fora do PEP) e como fonte clínica (procedimento citado na evolução e ausente da guia).
 
 ## Escopo
 
 **Dentro (P2)**
 
-- [RF-ESQ-01] Rotina diária por unidade (06:00, fuso da agenda) e execução manual ("Executar agora"), cruzando atendimentos fechados × guias, com valor em risco e prazo de envio. Consulta `POST /v1/guias/esquecidas` da Spike quando o modo da unidade não é `desligado`.
+- [RF-ESQ-01] Rotina diária por unidade (06:00, fuso da agenda) e execução manual ("Executar agora"), cruzando atendimentos fechados × guias, com valor em risco e prazo de envio. Consulta `POST /v1/guias/esquecidas` da Tissia AI quando o modo da unidade não é `desligado`.
 - [RF-ESQ-02] Gerar a guia faltante a partir da pendência com 1 clique (guia `rascunho` que segue a análise normal da RFC-PEP-005 e a máquina da RFC-PEP-006), ou incluir o procedimento na guia existente ainda não enviada.
 - [RF-ESQ-03] *(proposto)* Pendências clínicas evolução × guia: procedimento citado na evolução como realizado na unidade e ausente da guia, a partir de `sugestoes_codigos.procedimentos[]` com `situacao: "ausente_na_guia"` das análises já gravadas, com o trecho como evidência e aceite humano.
-- [RF-ESQ-04] *(proposto)* Regras locais sem Spike: atendimento particular sem recebimento (recibo) e retorno sem cobrança (retorno fora da janela de retorno do contrato).
-- [RF-ESQ-05] *(proposto)* "Não cobrar" com motivo fechado, registrado na trilha de auditoria e devolvido à Spike como feedback quando a pendência veio dela; KPI "recuperado este mês".
+- [RF-ESQ-04] *(proposto)* Regras locais sem Tissia AI: atendimento particular sem recebimento (recibo) e retorno sem cobrança (retorno fora da janela de retorno do contrato).
+- [RF-ESQ-05] *(proposto)* "Não cobrar" com motivo fechado, registrado na trilha de auditoria e devolvido à Tissia AI como feedback quando a pendência veio dela; KPI "recuperado este mês".
 - Filtros por tipo, profissional e operadora; ordenação por prazo de envio.
 
 **Fora**
 
-- Materiais (Tabela 19), medicamentos e taxas: dependem da Q1 e de a Spike sugerir esses códigos (hoje a base de sugestões é só de procedimentos). A linha "Material não lançado" do design fica como prévia.
+- Materiais (Tabela 19), medicamentos e taxas: dependem da Q1 e de a Tissia AI sugerir esses códigos (hoje a base de sugestões é só de procedimentos). A linha "Material não lançado" do design fica como prévia.
 - Silenciar automaticamente um TUSS por profissional depois de N recusas ("aprendizado"): na P2 só a taxa de "não cobrar" por profissional × TUSS aparece no resumo; silenciar fica para depois de medir o ruído no piloto.
 - Cobrança de falta (no-show) particular: RFC-PEP-003 Q2.
 
@@ -155,16 +155,16 @@ Job BullMQ `esquecidas.executar` com chave `unidade_id` (um por unidade; o índi
 
 1. **Coleta local.** Atendimentos `fechado` da unidade com data em `[hoje − janela_dias, agora]`, com tipo e TUSS previsto do agendamento (RFC-PEP-003), guias ativas por atendimento (RFC-PEP-006), pedidos de exame (RFC-PEP-004) e, para particular, o recebível (RFC-PEP-010, só com `modulos.financeiro`).
 2. **Regras locais** geram os candidatos `sem_guia`, `retorno_sem_cobranca` e `particular_sem_recibo` (tabela acima). Valor = preço vigente na data do atendimento (RFC-PEP-008; antes dela, sem valor); prazo = data do atendimento + prazo de envio do contrato, senão `prazo_envio_padrao_dias`.
-3. **Spike — histórico** (modo ≠ `desligado`, ver abaixo): os candidatos de convênio com TUSS vão para `POST /v1/guias/esquecidas`, só eles, com `guia_ref: null`.
-4. **Spike — fonte clínica** (só modo `assistido`): para cada atendimento de convênio da janela, lê a última análise gravada; procedimentos com `situacao: "ausente_na_guia"` viram candidatos se (a) o TUSS está em `tuss_executaveis`, (b) o TUSS **não** está em `pedidos_exame` do atendimento (pedido = solicitado, não realizado) e (c) o TUSS não está na guia atual. Atendimento de convênio sem análise chama `POST /v1/guias/analisar` uma vez (até `max_analises_por_execucao`), com `guia_ref = "gu_" + guia_id_reservado` e `procedimentos: []` quando não há guia.
+3. **Tissia AI — histórico** (modo ≠ `desligado`, ver abaixo): os candidatos de convênio com TUSS vão para `POST /v1/guias/esquecidas`, só eles, com `guia_ref: null`.
+4. **Tissia AI — fonte clínica** (só modo `assistido`): para cada atendimento de convênio da janela, lê a última análise gravada; procedimentos com `situacao: "ausente_na_guia"` viram candidatos se (a) o TUSS está em `tuss_executaveis`, (b) o TUSS **não** está em `pedidos_exame` do atendimento (pedido = solicitado, não realizado) e (c) o TUSS não está na guia atual. Atendimento de convênio sem análise chama `POST /v1/guias/analisar` uma vez (até `max_analises_por_execucao`), com `guia_ref = "gu_" + guia_id_reservado` e `procedimentos: []` quando não há guia.
 5. **Mescla e upsert** pela chave `(atendimento_id, tipo, codigo_tuss)`: candidato novo → `aberta`; pendência `aberta` existente → atualiza valor, prazo, `historico_tissia_ai` e `ultima_execucao_id`; pendência decidida → intocada; pendência `aberta` que não voltou como candidata → `resolvida`.
 6. **Fecho:** totais na execução, `status = concluida`, `ExecucaoReceitaEsquecidaConcluida` no outbox. Falha não tratada → `falhou` com código de erro; pendências já gravadas continuam válidas.
 
 Meta: unidade com 3.000 atendimentos na janela em ≤ 60 s sem chamadas `analisar` (as chamadas, quando houver, rodam com concorrência 4 e não seguram o upsert dos outros tipos).
 
-### Spike
+### Tissia AI
 
-**`POST /v1/guias/esquecidas`** (mapeamento em [[mapeamento-pep-tissia-ia|spike/README §3.7]]), pelo SpikeAdapter, timeout 30 s, até 2.000 itens por chamada (paginado), 2 novas tentativas:
+**`POST /v1/guias/esquecidas`** (mapeamento em [[mapeamento-pep-tissia-ia|spike/README §3.7]]), pelo Módulo tissia-ai (TissiaAiClient / TissiaAiService), timeout 30 s, até 2.000 itens por chamada (paginado), 2 novas tentativas:
 
 ```json
 {
@@ -176,11 +176,11 @@ Meta: unidade com 3.000 atendimentos na janela em ≤ 60 s sem chamadas `analisa
 }
 ```
 
-- `valor_estimado` vai em reais (`centavos / 100`), como o contrato da Spike pede; a resposta (`"180.00"`) volta para centavos no adapter.
-- Só candidatos sem guia vão, com `guia_ref: null`. Motivo: a Spike considera "conhecida" só a guia que ela analisou ou recebeu em lote; uma guia válida do PEP em modo `desligado` voltaria como esquecida. Mandar só os candidatos também minimiza dado (LGPD).
-- Atendimento que a Spike **não** devolve está, para ela, no histórico (`historico_guias_tiss`, lotes ingeridos pela RFC-PEP-007, inclusive de antes do PEP). A Spike casa só por data × registro ANS × TUSS, sem paciente: num dia com várias consultas iguais na mesma operadora, uma guia do histórico "cobre" todas. Por isso a resposta **anota, não remove**: devolvido → `historico_tissia_ai = 'sem_registro'` e `origem = 'tissia_ai_esquecidas'`; não devolvido → `'possivel_registro'` e selo "Pode ter sido faturado fora do PEP — conferir". Proposta de SPK para casar por paciente (Perguntas abertas).
-- Particular nunca vai à Spike. Candidato sem TUSS não vai (o campo é obrigatório no contrato).
-- Timeout, 5xx, 422 ou circuito aberto → `tissia_ai_estado = 'indisponivel'`; os candidatos ficam com `origem = 'regra_local'` e `historico_tissia_ai = NULL`. A lista aparece igual, com o aviso "Cruzamento com o histórico da Spike indisponível nesta execução". Nunca bloqueia.
+- `valor_estimado` vai em reais (`centavos / 100`), como o contrato da Tissia AI pede; a resposta (`"180.00"`) volta para centavos no adapter.
+- Só candidatos sem guia vão, com `guia_ref: null`. Motivo: a Tissia AI considera "conhecida" só a guia que ela analisou ou recebeu em lote; uma guia válida do PEP em modo `desligado` voltaria como esquecida. Mandar só os candidatos também minimiza dado (LGPD).
+- Atendimento que a Tissia AI **não** devolve está, para ela, no histórico (`historico_guias_tiss`, lotes ingeridos pela RFC-PEP-007, inclusive de antes do PEP). A Tissia AI casa só por data × registro ANS × TUSS, sem paciente: num dia com várias consultas iguais na mesma operadora, uma guia do histórico "cobre" todas. Por isso a resposta **anota, não remove**: devolvido → `historico_tissia_ai = 'sem_registro'` e `origem = 'tissia_ai_esquecidas'`; não devolvido → `'possivel_registro'` e selo "Pode ter sido faturado fora do PEP — conferir". Proposta de SPK para casar por paciente (Perguntas abertas).
+- Particular nunca vai à Tissia AI. Candidato sem TUSS não vai (o campo é obrigatório no contrato).
+- Timeout, 5xx, 422 ou circuito aberto → `tissia_ai_estado = 'indisponivel'`; os candidatos ficam com `origem = 'regra_local'` e `historico_tissia_ai = NULL`. A lista aparece igual, com o aviso "Cruzamento com o histórico da Tissia AI indisponível nesta execução". Nunca bloqueia.
 
 **Fonte clínica e modos (ADR-PEP-0006):** `desligado` → nenhuma chamada, só regras locais. `silencioso` → chama `esquecidas` (cruzamento determinístico, não é conteúdo de IA), mas não cria pendência `tissia_ai_sugestao` nem chama `analisar` por conta própria: as análises seguem gravadas e a RFC-PEP-012 pode medir depois quanto teria sido recuperado. `assistido` → tudo.
 
@@ -204,10 +204,10 @@ Permissões (RFC-PEP-001, sem permissão nova): leitura com `guias:ler`; ações
 
 ### Ações
 
-- **Gerar guia:** na mesma transação, cria a guia em `rascunho` pelo serviço público do faturamento (RFC-PEP-006) com `id = guia_id_reservado`, tipo `sp_sadt` (procedimento) ou `consulta` (consulta/retorno), beneficiário do atendimento, TUSS e quantidade, data de execução = data do atendimento, CIDs da evolução e **Campo 23 vazio**; revisão com `origem = 'sistema'` e `dados.pendencia_id`. Publica `GuiaRascunhoCriada` (a análise anti-glosa normal sugere o Campo 23, que exige aceite próprio). Se a origem é `tissia_ai_sugestao`, grava a decisão `aceito` do item `sug_tuss:<codigo>` na análise de origem (`FeedbackRegistrado` → feedback à Spike, RFC-PEP-005). A pendência vai a `guia_gerada` com `guia_id`.
+- **Gerar guia:** na mesma transação, cria a guia em `rascunho` pelo serviço público do faturamento (RFC-PEP-006) com `id = guia_id_reservado`, tipo `sp_sadt` (procedimento) ou `consulta` (consulta/retorno), beneficiário do atendimento, TUSS e quantidade, data de execução = data do atendimento, CIDs da evolução e **Campo 23 vazio**; revisão com `origem = 'sistema'` e `dados.pendencia_id`. Publica `GuiaRascunhoCriada` (a análise anti-glosa normal sugere o Campo 23, que exige aceite próprio). Se a origem é `tissia_ai_sugestao`, grava a decisão `aceito` do item `sug_tuss:<codigo>` na análise de origem (`FeedbackRegistrado` → feedback à Tissia AI, RFC-PEP-005). A pendência vai a `guia_gerada` com `guia_id`.
 - **Editar:** mesma rota com `codigo_tuss`/`quantidade` alterados (decisão `editado`), e a UI abre o editor da guia (tela 17).
 - **Incluir na guia:** nova revisão da guia existente com o procedimento (`origem = 'sugestao_tissia_ai'`), que volta a `em_revisao` e sai de lote não enviado (regra da RFC-PEP-006). Guia `enviada` não muda: a UI oferece "Gerar guia complementar" (Q6). Guia de consulta não recebe procedimento SP/SADT: `guia_so_consulta` sobre guia de consulta mostra "Gerar guia SP/SADT" (Q5).
-- **Não cobrar:** grava motivo; se a origem é `tissia_ai_sugestao`, decisão `rejeitado` no item da análise (feedback à Spike). `nao_realizado` é o sinal de falso positivo "solicitado ≠ realizado".
+- **Não cobrar:** grava motivo; se a origem é `tissia_ai_sugestao`, decisão `rejeitado` no item da análise (feedback à Tissia AI). `nao_realizado` é o sinal de falso positivo "solicitado ≠ realizado".
 - **Emitir recibo:** a UI leva à tela 23 com o atendimento selecionado; o consumidor de `RecebimentoRegistrado` (RFC-PEP-010) muda a pendência para `recibo_emitido`.
 
 ### Eventos
@@ -222,7 +222,7 @@ Permissões (RFC-PEP-001, sem permissão nova): leitura com `guias:ler`; ações
 - **Com cobrança completa** = atendimentos verificados sem pendência `aberta`.
 - **Notificação** (Q2, padrão até decidir): fim de execução com pendência nova de prazo ≤ 7 dias → aviso no shell (tela 02) para faturistas e gestor da unidade. Nunca por WhatsApp ou e-mail com dado de paciente.
 - **Prazo vencido** continua na lista, no topo (ordenação por prazo), com selo "Prazo vencido"; não some sozinho.
-- Nada sugerido pela Spike entra em guia sem o clique de uma pessoa com `guias:escrever`; a guia gerada ainda passa pela revisão da RFC-PEP-006 (médico aprova quando a unidade exige).
+- Nada sugerido pela Tissia AI entra em guia sem o clique de uma pessoa com `guias:escrever`; a guia gerada ainda passa pela revisão da RFC-PEP-006 (médico aprova quando a unidade exige).
 
 ## UI (tela 22, rota `/faturamento/receita-esquecida`)
 
@@ -244,7 +244,7 @@ Widget do shell (02) e cartão do painel do gestor (24) usam `GET /resumo` (valo
 
 ## Segurança e LGPD
 
-- Para a Spike vão só `clinica_ref`, `atendimento_ref`, `paciente.ref`, data, registro ANS, TUSS, `guia_ref` e valor (`esquecidas`), e o corpo normal de `analisar` (RFC-PEP-005). Nada de nome, CPF, carteirinha ou data de nascimento.
+- Para a Tissia AI vão só `clinica_ref`, `atendimento_ref`, `paciente.ref`, data, registro ANS, TUSS, `guia_ref` e valor (`esquecidas`), e o corpo normal de `analisar` (RFC-PEP-005). Nada de nome, CPF, carteirinha ou data de nascimento.
 - A lista mostra o id curto do paciente, nunca o nome. O trecho da evolução aparece só no detalhe, só com permissão de prontuário e só a frase de evidência; abrir o detalhe com trecho grava `prontuario.trecho_visualizado` na auditoria.
 - `descricao` e `observacao` não levam texto clínico (a UI avisa no campo); a `observacao` é mascarada nos logs como qualquer corpo.
 - Logs da execução: ids, contagens, latência e `tissia_ai_estado`; nunca o corpo enviado ou recebido.
@@ -253,13 +253,13 @@ Widget do shell (02) e cartão do painel do gestor (24) usam `GET /resumo` (valo
 ## Critérios de aceite
 
 - [ ] RLS: usuário do tenant A não lista nem decide pendência do tenant B (teste com dois tenants).
-- [ ] Com a Spike desligada (modo `desligado`) ou fora do ar (mock com timeout), a execução conclui, gera as pendências locais e marca `tissia_ai_estado` corretamente; nenhum atendimento ou faturamento é bloqueado.
-- [ ] O corpo enviado a `/v1/guias/esquecidas` só tem candidatos sem guia, com `guia_ref: null`, e passa no teste de contrato contra o snapshot OpenAPI da Spike (sem campo extra, sem PII).
-- [ ] Atendimento não devolvido pela Spike continua na lista com `possivel_registro` (não é removido).
+- [ ] Com a Tissia AI desligada (modo `desligado`) ou fora do ar (mock com timeout), a execução conclui, gera as pendências locais e marca `tissia_ai_estado` corretamente; nenhum atendimento ou faturamento é bloqueado.
+- [ ] O corpo enviado a `/v1/guias/esquecidas` só tem candidatos sem guia, com `guia_ref: null`, e passa no teste de contrato contra o snapshot OpenAPI da Tissia AI (sem campo extra, sem PII).
+- [ ] Atendimento não devolvido pela Tissia AI continua na lista com `possivel_registro` (não é removido).
 - [ ] Sugestão `ausente_na_guia` de TUSS que está em `pedidos_exame` do atendimento ou fora de `tuss_executaveis` não vira pendência; no modo `silencioso` nenhuma pendência `tissia_ai_sugestao` é criada.
 - [ ] Duas execuções seguidas não duplicam pendências; pendência `nao_cobrar` não reabre; pendência cuja guia foi criada pela mesa vira `resolvida`.
 - [ ] Duas execuções simultâneas da mesma unidade → a segunda recebe `409`.
-- [ ] "Gerar guia" cria exatamente uma guia `rascunho` com Campo 23 vazio, publica `GuiaRascunhoCriada` e, se a origem é a Spike, grava a decisão e envia o feedback uma vez (com reentrega do job).
+- [ ] "Gerar guia" cria exatamente uma guia `rascunho` com Campo 23 vazio, publica `GuiaRascunhoCriada` e, se a origem é a Tissia AI, grava a decisão e envia o feedback uma vez (com reentrega do job).
 - [ ] "Incluir na guia" em guia `enviada` → `409 guia_enviada`; em guia `em_lote` → nova revisão e a guia sai do lote.
 - [ ] `nao-cobrar` com `outro` sem observação → `422`; toda decisão aparece na trilha de auditoria.
 - [ ] Unidade com 3.000 atendimentos na janela: execução sem chamadas `analisar` em ≤ 60 s; lista de pendências em p95 ≤ 300 ms.
@@ -282,9 +282,9 @@ Widget do shell (02) e cartão do painel do gestor (24) usam `GET /resumo` (valo
 
 ## Fatias de entrega
 
-1. **Detecção local e lista** — `config_receita_esquecida`, `execucoes_receita_esquecida`, `pendencias_cobranca`; execução manual; `sem_guia` e `retorno_sem_cobranca` com `dias_retorno_padrao`; `GET /resumo`, `GET /pendencias`, `nao-cobrar`; tela 22 com KPIs, filtros e tabela (painel sem trecho). Funciona com a Spike desligada. Depende da P1 (RFC-PEP-003/004/006).
+1. **Detecção local e lista** — `config_receita_esquecida`, `execucoes_receita_esquecida`, `pendencias_cobranca`; execução manual; `sem_guia` e `retorno_sem_cobranca` com `dias_retorno_padrao`; `GET /resumo`, `GET /pendencias`, `nao-cobrar`; tela 22 com KPIs, filtros e tabela (painel sem trecho). Funciona com a Tissia AI desligada. Depende da P1 (RFC-PEP-003/004/006).
 2. **Gerar guia e incluir na guia** — `gerar-guia`, `incluir-na-guia`, painel lateral com guia proposta. Depende de `guia_revisoes` e da máquina de estados completa da RFC-PEP-006 (hoje desvio do Marco D).
-3. **Rotina diária e histórico da Spike** — agendador 06:00, `esquecidas.executar` com `/v1/guias/esquecidas` (anotação `historico_tissia_ai`), notificação no shell, `ExecucaoReceitaEsquecidaConcluida`. Depende do SpikeAdapter com fila (RFC-PEP-005).
+3. **Rotina diária e histórico da Tissia AI** — agendador 06:00, `esquecidas.executar` com `/v1/guias/esquecidas` (anotação `historico_tissia_ai`), notificação no shell, `ExecucaoReceitaEsquecidaConcluida`. Depende do Módulo tissia-ai (TissiaAiClient / TissiaAiService) com fila (RFC-PEP-005).
 4. **Fonte clínica** — pendências `tissia_ai_sugestao` (`guia_so_consulta`, `procedimento_nao_lancado`, `sem_guia` com TUSS da evolução), análise de atendimentos sem análise com `guia_id_reservado`, trecho no painel, decisões e feedback. Depende da Q7 e das tabelas de análise da RFC-PEP-005.
 5. **Particular e retorno pelo contrato** — `particular_sem_recibo` (consome `RecebimentoRegistrado`) e janela de retorno, prazo e preço vindos do contrato. Depende da RFC-PEP-010 fatia 1 (ADR-PEP-0014) e da RFC-PEP-008.
 6. **Recuperado e widgets** — "Recuperado este mês", `PendenciaCobrancaDecidida`, widget do shell (02) e cartão do painel do gestor (24). Depende da RFC-PEP-007.

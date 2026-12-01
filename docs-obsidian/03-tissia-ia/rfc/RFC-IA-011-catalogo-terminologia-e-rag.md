@@ -18,7 +18,7 @@ origem: tissia-ai/docs/rfc/RFC-011-catalogo-terminologia-e-rag.md
 
 ## Objetivo
 
-1. Expor na Spike as rotas determinísticas de listagem, busca incremental (autocomplete) e detalhamento de códigos **TUSS** e **CID-10** solicitadas pelo PEP em `SPK-09-catalogo-tuss.md`.
+1. Expor na Tissia AI as rotas determinísticas de listagem, busca incremental (autocomplete) e detalhamento de códigos **TUSS** e **CID-10** solicitadas pelo PEP em `SPK-09-catalogo-tuss.md`.
 2. Unificar o armazenamento da terminologia no Postgres (`catalogo_tuss` e `catalogo_cid`) com suporte às tabelas oficiais da ANS baixadas em `../tissia-ai-tunning` (Tabelas 18, 19, 20, 22, 23, 36, 38, 50 e CID-10) e busca híbrida léxica (`pg_trgm` / BM25) + semântica (`pgvector` com embeddings da Vertex AI via Reciprocal Rank Fusion) para servir de RAG ao modelo Gemini treinado.
 
 ## Contrato da API (aditivo em `/v1`)

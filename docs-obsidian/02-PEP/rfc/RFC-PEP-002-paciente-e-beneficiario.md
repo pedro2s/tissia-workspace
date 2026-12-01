@@ -19,7 +19,7 @@ origem: tissia/docs/rfc/RFC-PEP-002-paciente-e-beneficiario.md
 
 ## Objetivo
 
-Cadastro único do paciente por tenant, com seus vínculos a operadoras (beneficiário), verificação de elegibilidade e histórico de guias. É a fonte de PII do PEP: tudo que sai para a Spike sai daqui pseudonimizado (ADR-PEP-0005).
+Cadastro único do paciente por tenant, com seus vínculos a operadoras (beneficiário), verificação de elegibilidade e histórico de guias. É a fonte de PII do PEP: tudo que sai para a Tissia AI sai daqui pseudonimizado (ADR-PEP-0005).
 
 ## Escopo
 
@@ -132,7 +132,7 @@ CREATE TABLE consentimentos (
 
 ### Regras
 
-- Sexo TISS e data de nascimento são obrigatórios: a Spike precisa de `sexo` e `idade` (calculada na data do atendimento, RFC-PEP-005).
+- Sexo TISS e data de nascimento são obrigatórios: a Tissia AI precisa de `sexo` e `idade` (calculada na data do atendimento, RFC-PEP-005).
 - Elegibilidade "vencida" após `elegibilidade_validade_dias` (default 30, por tenant) gera alerta na agenda e na guia.
 - Carência com escopo `procedimentos` não bloqueia consulta (como na tela 04: "Consultas liberadas").
 - Nenhuma operação apaga paciente. Exclusão a pedido do titular segue a RFC-PEP-014 (anonimização respeitando a guarda mínima de prontuário **[validar prazo — Lei 13.787/2018]**).
@@ -149,7 +149,7 @@ CREATE TABLE consentimentos (
 - PII cifrada em nível de campo (AES-256-GCM, chave por tenant via KMS — ADR-PEP-0009) além da criptografia em repouso do banco. Hashes com sal por tenant para busca exata.
 - Toda leitura de ficha de paciente gera evento de acesso ("quem viu") no módulo `auditoria` (RFC-PEP-014). "Revelar" gera evento separado com a justificativa.
 - Perfil faturista vê carteirinha completa (necessária para a guia) mas não CPF/contato sem "revelar".
-- Nenhum campo deste módulo vai à Spike; só `paciente.ref` (HMAC), `sexo` e `idade` (RFC-PEP-005).
+- Nenhum campo deste módulo vai à Tissia AI; só `paciente.ref` (HMAC), `sexo` e `idade` (RFC-PEP-005).
 
 ## Critérios de aceite
 

@@ -204,7 +204,7 @@ Confirma e complementa a [[SPK-14-sugestao-de-codigos-e-indicacao-a-partir-da-ev
 
 ```mermaid
 flowchart LR
-  subgraph PEP["PEP (modulos/tissia-ai — SpikeAdapter)"]
+  subgraph PEP["PEP (modulos/tissia-ai — TissiaAiClient/TissiaAiService)"]
     A["Prontuario (SOAP Particular ou Convenio)"]
     B["Sala de Procedimentos / EditorGuia"]
     C["Validador Pre-Lote (RFC-PEP-027 F2)"]
@@ -235,8 +235,8 @@ flowchart LR
 
 ## 6. Critérios de Aceite e Verificação
 
-- [x] **Snapshot OpenAPI:** `projetos/tissia-ia/tests/snapshots/openapi_v1.json` atualizado de forma 100% aditiva, sem breaking changes nos schemas existentes.
-- [x] **Metadados CFM:** testes automatizados confirmam presença e formato de `metadados_ia` em `/v1/guias/analisar`, `/v1/consultas/estruturar`, `/v1/glosas/recurso` e `/v1/consultas/resumo-paciente` (tanto no caminho `vertex_ai` quanto em degradação `local`).
+- [x] **Snapshot OpenAPI:** `projetos/tissia-ai/tests/snapshots/openapi_v1.json` atualizado de forma 100% aditiva, sem breaking changes nos schemas existentes.
+- [x] **Metadados CFM:** testes automatizados confirmam presença e formato de `metadados_ia` em `/v1/guias/analisar`, `/v1/consultas/estruturar`, `/v1/glosas/recurso` (`/sugerir`) e `/v1/consultas/resumo-paciente` (tanto no caminho `vertex_ai` quanto em degradação `local`).
 - [x] **Resumo SOAP:** `POST /v1/consultas/resumo-paciente` aceita particular e convênio (sem `operadora`), aplica `app/pii.py`, rejeita campos extras com `422`, e retorna `200 OK` com `degradado: true` quando o LLM falha ou excede timeout.
 - [x] **Tabelas TUSS 18/19/20 e Vigência:** `GET /v1/catalogos/tuss?tabela=19` e `tabela=20` retornam itens reais carregados de `data/` (SHA-256 verificado no `MANIFEST.yaml`); `GET /v1/catalogos/tuss/{codigo}?data_referencia=...&incluir_nao_vigentes=true` distingue corretamente código vigente de código encerrado na data de execução.
 - [x] **Particular na SPK-14:** `POST /v1/guias/sugerir` sem campo `operadora` retorna `sugestao_id`, `metadados_ia`, CIDs, TUSS e indicação clínica sem criar registro em `analises` *(escopo da [[SPK-14-sugestao-de-codigos-e-indicacao-a-partir-da-evolucao|SPK-14]])*.

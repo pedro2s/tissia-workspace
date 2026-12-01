@@ -20,7 +20,7 @@ origem: tissia-ai/docs/rfc/RFC-013-refinamento-vigencia-ans-e-tiss-403.md
 
 ## 1. Contexto e Referência Regulatória (Competência Set/2026)
 
-Esta RFC documenta a auditoria completa das bases regulatórias, schemas XML TISS, migrações, regras clínicas e pipeline de fine-tuning do `tissia-ai` (Spike), usando como fonte primária os pacotes oficiais da ANS disponíveis em `../tissia-ai-tunning/padrao_tiss_setembro_2026/`:
+Esta RFC documenta a auditoria completa das bases regulatórias, schemas XML TISS, migrações, regras clínicas e pipeline de fine-tuning do `tissia-ai` (Tissia AI), usando como fonte primária os pacotes oficiais da ANS disponíveis em `../tissia-ai-tunning/padrao_tiss_setembro_2026/`:
 
 | Componente ANS | Competência / Versão | Arquivo Oficial Verificado | SHA-256 Oficial |
 | :--- | :--- | :--- | :--- |
@@ -267,5 +267,5 @@ Quando a unificação (P0) for executada, incluir `tests/test_consistencia_fonte
 ## 7. Notas de Retorno para o PEP (`../tissia` — Sem Edição Direta)
 
 - **Para `SPK-09` (`ADR-PEP-0024`):** ajustar o verificador do portão de produção no PEP para consumir o endpoint aditivo proposto `GET /v1/bases/versoes` (comparando `competencia_ans`, `sha256` e `alinhado_fonte_unica`), mantendo `versao_bases` (12 chars) apenas como identificador de invalidação de cache. Informar também o mapeamento de licenças (`CC BY 4.0` para Rol, `CC BY-ND 4.0` para TUSS — sem modificar textos oficiais — e ausência de licença explícita na Tabela 38/XSD).
-- **Para `SPK-10` (TISS `04.03.00`):** o endpoint `POST /v1/tiss/lotes/ingerir` da Spike já aceita XMLs `04.02.00` e `04.03.00` e rejeita XML sem tag de versão com HTTP `422`. O PEP deve garantir o envio explícito de `<ans:versaoPadrao>04.03.00</ans:versaoPadrao>` (ou `<ans:Padrao>`) e **não** esperar extração/envio de CID estruturado em guias `SP/SADT` ou `Consulta`. Na `RFC-012` do `tissia-ai`, a rota citada para retorno foi corrigida para `POST /v1/tiss/lotes/ingerir`.
+- **Para `SPK-10` (TISS `04.03.00`):** o endpoint `POST /v1/tiss/lotes/ingerir` da Tissia AI já aceita XMLs `04.02.00` e `04.03.00` e rejeita XML sem tag de versão com HTTP `422`. O PEP deve garantir o envio explícito de `<ans:versaoPadrao>04.03.00</ans:versaoPadrao>` (ou `<ans:Padrao>`) e **não** esperar extração/envio de CID estruturado em guias `SP/SADT` ou `Consulta`. Na `RFC-012` do `tissia-ai`, a rota citada para retorno foi corrigida para `POST /v1/tiss/lotes/ingerir`.
 

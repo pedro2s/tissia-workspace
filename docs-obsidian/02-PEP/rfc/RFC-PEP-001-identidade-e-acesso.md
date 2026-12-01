@@ -99,7 +99,7 @@ Permissões finas (`recurso:ação`), perfis como conjuntos fixos por padrão e 
 
 | Perfil | Prontuário | Agenda | Guias/lotes | Financeiro | Admin/LGPD |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Médico | Lê e escreve (próprios atendimentos + pacientes da unidade) | Lê a própria | Revisa sugestões da Spike, assina | — | — |
+| Médico | Lê e escreve (próprios atendimentos + pacientes da unidade) | Lê a própria | Revisa sugestões da Tissia AI, assina | — | — |
 | Enfermagem | Lê; escreve evolução de enfermagem | Lê | — | — | — |
 | Recepção | Não lê evolução; lê dados cadastrais | Lê e escreve | Vê status de elegibilidade/autorização | — | — |
 | Faturista | Lê só trechos vinculados à guia (evolução do atendimento faturado), somente leitura | Lê | Lê e escreve; gera lote | Lê | — |
@@ -109,7 +109,7 @@ Permissões finas (`recurso:ação`), perfis como conjuntos fixos por padrão e 
 | Somente leitura | Conforme vínculo | Lê | Lê | — | — |
 
 - Guard do NestJS `@Permissao('prontuario:ler')` + verificação de escopo de unidade no serviço. Negado por padrão.
-- O faturista lê evolução apenas pelo endpoint de guia, que devolve o trecho do atendimento vinculado (alinhado à Q2 do roteiro de validação da Spike).
+- O faturista lê evolução apenas pelo endpoint de guia, que devolve o trecho do atendimento vinculado (alinhado à Q2 do roteiro de validação da Tissia AI).
 
 ### API
 

@@ -40,7 +40,7 @@ As telas geradas continuam como referência visual viva: cada uma é reescrita c
 | RF-UI-01 | Design system único (tokens + componentes) usado por todas as telas migradas; nenhuma cor/tamanho literal fora do tema. |
 | RF-UI-02 | Roteamento por caminho (`/agenda`, `/pacientes/:id`) com `react-router` e estado de filtros na URL tipado com `nuqs`, deep link e guarda de autenticação/permissão. |
 | RF-UI-03 | Dados via cliente HTTP tipado sobre `@pep/contracts` e cache/sincronização com TanStack Query v5. |
-| RF-UI-04 | Toda tela tem estados vazio, carregando (skeleton), erro (RFC 9457 com repetir) e, onde a Spike participa, parcial (tela 14). |
+| RF-UI-04 | Toda tela tem estados vazio, carregando (skeleton), erro (RFC 9457 com repetir) e, onde a Tissia AI participa, parcial (tela 14). |
 | RF-UI-05 | Barra de comandos (Ctrl/Cmd+K) com ações, comandos clínicos (`/receita`…) e recentes; atalhos `G A`, `G F`, `N`, `?`. |
 | RF-UI-06 | Central de notificações com abas (Todas, Clínico, Faturamento, Sistema) e contador na Topbar. |
 | RF-UI-07 | Indicador de status da IA na Topbar: `ok` ("IA ativa · TISS x.y") ou `parcial` ("Análise parcial"). |
@@ -139,7 +139,7 @@ Durante a transição da P0 para a P1, o roteador suporta tanto os caminhos can�
 
 - Um hook por recurso (`useAgendaDia`, `useGuia`…) sobre o cliente tipado com `@pep/contracts`. Mutações com atualização otimista só onde a ação é reversível (ex.: confirmar presença); guias e prontuário esperam o servidor.
 - `ETag`/412 da API vira diálogo "este item mudou; recarregar".
-- Estados padronizados por componente `Estado` (vazio, carregando, erro). Estado **parcial** (tela 14): quando a resposta da Spike tem `degradado: true` ou a chamada estourou 6 s, a UI mostra o aviso discreto "Análise parcial — regras TISS/ANS ativas, IA clínica indisponível", a Topbar muda para `ai="partial"` (via store Zustand) e nada é bloqueado.
+- Estados padronizados por componente `Estado` (vazio, carregando, erro). Estado **parcial** (tela 14): quando a resposta da Tissia AI tem `degradado: true` ou a chamada estourou 6 s, a UI mostra o aviso discreto "Análise parcial — regras TISS/ANS ativas, IA clínica indisponível", a Topbar muda para `ai="partial"` (via store Zustand) e nada é bloqueado.
 - Erros RFC 9457 (`ProblemDetails` de `@pep/contracts`) mapeados a mensagens pt-BR por `type`.
 
 ### Barra de comandos e atalhos
@@ -159,7 +159,7 @@ Durante a transição da P0 para a P1, o roteador suporta tanto os caminhos can�
 - Ao abrir um atendimento, a UI guarda no IndexedDB (`idb`) o atendimento, a evolução atual e o modelo, cifrados com chave Web Crypto derivada da sessão (descartada no logout).
 - Sem rede: a escrita da evolução vai para uma fila local (`pendentes`) e a UI mostra "Salvo neste dispositivo — sincroniza ao reconectar". Ao reconectar, envia em ordem com `Idempotency-Key`.
 - Conflito (a versão no servidor mudou) nunca sobrescreve: a alteração local vira **adendo** (ADR-PEP-0015, ADR-PEP-0007).
-- Fechar atendimento, assinar e chamar a Spike exigem rede.
+- Fechar atendimento, assinar e chamar a Tissia AI exigem rede.
 
 ### Tablet e mobile
 
@@ -212,7 +212,7 @@ Esta RFC é a própria UI; comportamento por tela fica na RFC do domínio.
 - [ ] Tema validado com lint proibindo cores literais nas telas migradas.
 - [ ] Shell, barra de comandos e notificações ligados à API em `staging`.
 - [ ] Teste E2E: queda de rede durante a escrita da evolução → reconecta → evolução salva; conflito vira adendo.
-- [ ] Tela 14: com a Spike simulada degradada, a guia continua editável e o aviso aparece.
+- [ ] Tela 14: com a Tissia AI simulada degradada, a guia continua editável e o aviso aparece.
 - [ ] `axe` sem violações nas telas migradas; Lighthouse PWA instalável.
 - [ ] Telas 26a–d funcionando nos tamanhos do design.
 

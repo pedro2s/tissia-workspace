@@ -575,7 +575,7 @@ export const ResumoContaAtendimentoSchema = z
   .strict()
 ```
 
-> **Contrato com `tissia-ia` no Particular ([[ADR-PEP-0005-spike-adapter|ADR-PEP-0005]]):** quando `atendimento` não tiver nenhum item com `origem_cobranca = 'convenio'`, o `SpikeAdapter` **não** invoca `/v1/guias/analisar` (anti-glosa/DUT), mas **pode** invocar os endpoints assistivos clínicos (`SPK-14` sugestões de CID/exames a partir da evolução e `SPK-15`/resumo ao paciente) enviando estritamente `clinica_ref`, `paciente.ref` (HMAC), `paciente.sexo`, `paciente.idade` e o texto clínico livre de PII. Falha ou timeout (6s) degrada silenciosamente sem impactar o atendimento.
+> **Contrato com `tissia-ia` no Particular ([[ADR-PEP-0005-spike-adapter|ADR-PEP-0005]]):** quando `atendimento` não tiver nenhum item com `origem_cobranca = 'convenio'`, o `Módulo tissia-ai (TissiaAiClient / TissiaAiService)` **não** invoca `/v1/guias/analisar` (anti-glosa/DUT), mas **pode** invocar os endpoints assistivos clínicos (`SPK-14` sugestões de CID/exames a partir da evolução e `SPK-15`/resumo ao paciente) enviando estritamente `clinica_ref`, `paciente.ref` (HMAC), `paciente.sexo`, `paciente.idade` e o texto clínico livre de PII. Falha ou timeout (6s) degrada silenciosamente sem impactar o atendimento.
 
 ### 5.2 Contratos da F2 — Tabela Particular, Caixa por Turno, Parcelamento e Recibo de Reembolso
 

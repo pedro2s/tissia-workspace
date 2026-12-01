@@ -69,7 +69,7 @@ A proposta do produto é auxiliar o médico **durante** o atendimento: a partir 
 
 ## Do lado do PEP (já implementado com o que existe hoje)
 
-`POST /api/v1/atendimentos/:id/sugestoes-ia` (módulo `prontuario`, `SpikeAdapter.sugerir` em `modulos/tissia-ai/`), a partir da **evolução salva no servidor** (nunca texto vindo do cliente), só com `ref`, sexo e idade do paciente, só no modo `assistido`, sem gravar nada. Etapa 1 = códigos; etapa 2 = indicação para até 3 TUSS sugeridos. Quando esta SPK existir, o `SpikeAdapter.sugerir` troca a rota e as duas chamadas viram uma, sem mudar o contrato do PEP com a UI; atendimento particular passa a receber as mesmas sugestões.
+`POST /api/v1/atendimentos/:id/sugestoes-ia` (módulo `prontuario`, `TissiaAiService.sugerir` em `modulos/tissia-ai/`), a partir da **evolução salva no servidor** (nunca texto vindo do cliente), só com `ref`, sexo e idade do paciente, só no modo `assistido`, sem gravar nada. Etapa 1 = códigos; etapa 2 = indicação para até 3 TUSS sugeridos. Quando esta SPK existir, o `TissiaAiService.sugerir` troca a rota e as duas chamadas viram uma, sem mudar o contrato do PEP com a UI; atendimento particular passa a receber as mesmas sugestões.
 
 ## Decisões a tomar (time da `tissia-ai`)
 
@@ -85,4 +85,4 @@ A proposta do produto é auxiliar o médico **durante** o atendimento: a partir 
   - Suíte `pytest` (`192 passed`) e `ruff check .` / `ruff format --check .` verdes.
 - **Evolução aditiva `SPK-14 v2` (Onda P — 25/11/2026):**
   - `tissia-ia` (`pedro2s/tissia-ai#13`, branch `feat/onda-p-spk14-v2`): exposição de `tipo` (`"realizado" | "solicitado" | null`) e `dut_resumo` determinístico (`ResumoDutSugestao`, somente quando `operadora` presente) em `SugestaoProcedimento`, snapshot `openapi_v1.json` atualizado (`252 passed`).
-  - `PEP` (`pedro2s/tissia#61` backend/contratos + `pedro2s/tissia#59` front-end): tabela append-only `decisoes_sugestao_ia` (`0073`), entrega assíncrona em `POST /v1/guias/sugerir/{sugestao_id}/feedback`, pré-scrubbing PII no `SpikeAdapter`, contexto clínico com `especialidade` + Triagem, detecção de `executavelNaUnidade` e UX 1-clique com DUT ao vivo e alternativas CID/TUSS.
+  - `PEP` (`pedro2s/tissia#61` backend/contratos + `pedro2s/tissia#59` front-end): tabela append-only `decisoes_sugestao_ia` (`0073`), entrega assíncrona em `POST /v1/guias/sugerir/{sugestao_id}/feedback`, pré-scrubbing PII no módulo `tissia-ai`, contexto clínico com `especialidade` + Triagem, detecção de `executavelNaUnidade` e UX 1-clique com DUT ao vivo e alternativas CID/TUSS.

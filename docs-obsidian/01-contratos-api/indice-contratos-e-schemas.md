@@ -15,39 +15,39 @@ aliases:
 
 # Índice de Contratos, Schemas e Código-Fonte
 
-Este documento conecta a documentação de contratos em `01-contratos-api/` aos schemas executáveis e snapshots OpenAPI mantidos nos dois repositórios ativos (`projetos/PEP` e `projetos/tissia-ia`).
+Este documento conecta a documentação de contratos em `01-contratos-api/` aos schemas executáveis e snapshots OpenAPI mantidos nos dois repositórios ativos (`projetos/PEP` e `projetos/tissia-ai`).
 
 ## 1. Documentos Canônicos de Contrato no Vault
 
 | Documento | Papel | Fonte / Projeto |
 | :--- | :--- | :--- |
 | [[manual-integracao-tissia-ia-v1\|Manual de Integração Tissia IA v1]] | Contrato oficial HTTP/JSON da API `v1` (`extra="forbid"`, códigos de status, headers `X-Tissia-*`, chaves `tsk_*`) | `tissia-ia` |
-| [[mapeamento-pep-tissia-ia\|Mapeamento PEP ↔ Tissia IA]] | Como o `SpikeAdapter` do PEP traduz entidades de domínio para os endpoints da API `v1` e lista inconsistências | `ecossistema` |
+| [[mapeamento-pep-tissia-ia\|Mapeamento PEP ↔ Tissia IA]] | Como o módulo `tissia-ai` (`TissiaAiClient` / `TissiaAiService`) do PEP traduz entidades de domínio para os endpoints da API `v1` e lista inconsistências | `ecossistema` |
 | [[validacao-integracao-tissia-ia\|Validação de Integração]] | Roteiro de validação ponta a ponta da integração | `tissia-ia` |
 | [[ensaios-postman-api-v1\|Ensaios Postman API v1]] | Cenários de chamada e verificação manual dos endpoints `v1` | `tissia-ia` |
 | [[MOC-Index#01 — Contratos de API e Propostas SPK\|Propostas SPK (01..15)]] | Lacunas de contrato levantadas pelo PEP que evoluem para `RFC-IA-*` | `ecossistema` |
 
 ## 2. Onde Moram os Contratos no Código
 
-### 2.1 Lado Servidor (`projetos/tissia-ia`)
-- **Schemas Pydantic v2 (`extra="forbid"`):** `projetos/tissia-ia/app/schemas.py`
+### 2.1 Lado Servidor (`projetos/tissia-ai`)
+- **Schemas Pydantic v2 (`extra="forbid"`):** `projetos/tissia-ai/app/schemas.py`
 - **Rotas FastAPI (`v1` e operação interna `/ops/v1`):**
-  - `projetos/tissia-ia/app/api/guias.py` (`POST /v1/guias/analisar`, `POST /v1/guias/sugerir`, `POST /v1/guias/sugerir/{id}/feedback`)
-  - `projetos/tissia-ia/app/api/analises.py` (`POST /v1/analises/{id}/feedback`)
-  - `projetos/tissia-ia/app/api/consultas.py` (`POST /v1/consultas/transcrever`, `estruturar`, `estruturacoes/{id}/feedback`, `resumo-paciente`, `sugerir-documentos`)
-  - `projetos/tissia-ia/app/api/desfechos.py` (`POST /v1/desfechos`, `/v1/analises/{id}/desfecho`)
-  - `projetos/tissia-ia/app/api/preditivo.py` (`POST /v1/tiss/lotes/ingerir`, `/contratos/auditar`, `/guias/esquecidas`)
-  - `projetos/tissia-ia/app/api/catalogos.py` (`GET /v1/catalogos/tuss`, `/tuss/{codigo}`, `/cid`, `/cid/{codigo}`)
-  - `projetos/tissia-ia/app/api/bases.py` (`GET /v1/bases/versoes`)
-  - `projetos/tissia-ia/app/api/clinicas.py` (`PUT/GET/DELETE /v1/clinicas*`, `/v1/clinicas/{ref}/indicadores`, `PUT /v1/integrador/configuracao`)
-  - `projetos/tissia-ia/app/api/glosas.py` (`POST /v1/glosas/recurso`, `/recurso/{id}/desfecho`, `/recurso/{id}/feedback`)
-  - `projetos/tissia-ia/app/api/jobs.py` (`GET /v1/jobs/{job_id}`, `PUT /v1/integrador/webhook`, `POST /v1/integrador/webhook/teste`)
-  - `projetos/tissia-ia/app/api/standalone.py` (`GET /v1/uso`, `GET/POST/DELETE /v1/integrador/chaves`)
+  - `projetos/tissia-ai/app/api/guias.py` (`POST /v1/guias/analisar`, `POST /v1/guias/sugerir`, `POST /v1/guias/sugerir/{id}/feedback`)
+  - `projetos/tissia-ai/app/api/analises.py` (`POST /v1/analises/{id}/feedback`)
+  - `projetos/tissia-ai/app/api/consultas.py` (`POST /v1/consultas/transcrever`, `estruturar`, `estruturacoes/{id}/feedback`, `resumo-paciente`, `sugerir-documentos`)
+  - `projetos/tissia-ai/app/api/desfechos.py` (`POST /v1/desfechos`, `/v1/analises/{id}/desfecho`)
+  - `projetos/tissia-ai/app/api/preditivo.py` (`POST /v1/tiss/lotes/ingerir`, `/contratos/auditar`, `/guias/esquecidas`)
+  - `projetos/tissia-ai/app/api/catalogos.py` (`GET /v1/catalogos/tuss`, `/tuss/{codigo}`, `/cid`, `/cid/{codigo}`)
+  - `projetos/tissia-ai/app/api/bases.py` (`GET /v1/bases/versoes`)
+  - `projetos/tissia-ai/app/api/clinicas.py` (`PUT/GET/DELETE /v1/clinicas*`, `/v1/clinicas/{ref}/indicadores`, `PUT /v1/integrador/configuracao`)
+  - `projetos/tissia-ai/app/api/glosas.py` (`POST /v1/glosas/recurso`, `/recurso/{id}/desfecho`, `/recurso/{id}/feedback`)
+  - `projetos/tissia-ai/app/api/jobs.py` (`GET /v1/jobs/{job_id}`, `PUT /v1/integrador/webhook`, `POST /v1/integrador/webhook/teste`)
+  - `projetos/tissia-ai/app/api/standalone.py` (`GET /v1/uso`, `GET/POST/DELETE /v1/integrador/chaves`)
   - **Operação interna (`/ops/v1`, JWT Keycloak JWKS — contrato separado em `/ops/openapi.json`):**
-    - `projetos/tissia-ia/app/api/ops.py` (`GET /ops/v1/versoes`)
-    - `projetos/tissia-ia/app/api/ops_observabilidade.py` (`GET /ops/v1/saude`, `/analises`, `/analises/{id}`, `/integradores`, `/integradores/{id}/uso`, `POST /ops/v1/integradores/{id}/chaves/{chave_id}/revogacao`)
-    - `projetos/tissia-ia/app/api/ops_estado.py` (`GET /ops/v1/roteamento`, `/prompts`, `/avaliacoes`, `/bases`, `/regras`, `/feedback/agregado`)
-- **Snapshot OpenAPI:** `projetos/tissia-ia/tests/snapshots/openapi_v1.json`
+    - `projetos/tissia-ai/app/api/ops.py` (`GET /ops/v1/versoes`)
+    - `projetos/tissia-ai/app/api/ops_observabilidade.py` (`GET /ops/v1/saude`, `/analises`, `/analises/{id}`, `/integradores`, `/integradores/{id}/uso`, `POST /ops/v1/integradores/{id}/chaves/{chave_id}/revogacao`)
+    - `projetos/tissia-ai/app/api/ops_estado.py` (`GET /ops/v1/roteamento`, `/prompts`, `/avaliacoes`, `/bases`, `/regras`, `/feedback/agregado`)
+- **Snapshot OpenAPI:** `projetos/tissia-ai/tests/snapshots/openapi_v1.json`
 
 ### 2.2 Lado Cliente / PEP (`projetos/PEP`)
 - **Contratos Isomórficos Zod (`@pep/contracts`):** `projetos/PEP/packages/contracts/src/`
@@ -61,7 +61,7 @@ Este documento conecta a documentação de contratos em `01-contratos-api/` aos 
   - `PUT /api/v1/atendimentos/{id}/indicacao-pedidos` (`DefinirIndicacaoPedidosSchema`, fatia G1)
   - `GET /api/v1/guias/{id}/sugestao-dados` (`SugestaoDadosGuiaSchema`, fatia G3)
   - `GET` / `PUT` `/api/v1/me/dados-profissionais` (dados profissionais e `cbo`, fatia G5)
-- **Módulo Anticorrupção (`SpikeAdapter` em `@pep/api`):** `projetos/PEP/apps/api/src/modulos/tissia-ai/`
+- **Módulo Anticorrupção (`TissiaAiClient` / `TissiaAiService` em `@pep/api`):** `projetos/PEP/apps/api/src/modulos/tissia-ai/`
   - `tissia-ai.client.ts`, `tissia-ai.service.ts`, `tissia-ai.controller.ts`, `catalogo.service.ts`, `schema.ts`
   - **Nota:** O contrato HTTP/JSON com a `tissia-ia` (`POST /v1/guias/analisar`) **não muda** com a indicação única e o autopreenchimento: o campo `indicacao_clinica` continua sendo enviado no mesmo formato (`string | null`), alterando apenas a origem interna no `PEP`.
 - **Snapshot OpenAPI do PEP:** `projetos/PEP/apps/api/openapi/openapi.json` (regenerar com `pnpm --filter @pep/api openapi` na integração)

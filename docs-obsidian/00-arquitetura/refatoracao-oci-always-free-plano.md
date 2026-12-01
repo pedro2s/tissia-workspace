@@ -30,7 +30,7 @@ O trabalho foi fatiado em **3 frentes independentes** com fronteiras de arquivos
 | :--- | :--- | :--- | :--- |
 | **Frente 1 — Âncora S3 / OCI Object Storage** | `projetos/PEP` | Adicionar `AncoraEmS3` (SigV4 nativo com `node:crypto` + `fetch`, zero dependência externa) compatível com OCI Object Storage S3 API / MinIO / R2. | `apps/api/src/modulos/auditoria/selagem.ts`, `apps/api/src/comum/config.ts`, `apps/api/.env.example`, `apps/api/test/auditoria-selagem.spec.ts` |
 | **Frente 2 — Stack Unificada `infra/oci/`** | `projetos/PEP` | Criar `docker-compose.prod.yml` (ARM64-compatível), `Caddyfile`, `postgres-init.sql`, `.env.oci.example` e script `backup-db.sh`. | `infra/oci/*` (arquivos novos) |
-| **Frente 3 — CI/CD Multi-Arch (`linux/arm64`)** | `projetos/PEP` e `projetos/tissia-ia` | Suporte a build `linux/arm64` (QEMU + Buildx) e publicação no GHCR (opcional/habilitado por variável), mantendo os testes atuais intactos. | `projetos/PEP/.github/workflows/oci-images.yml` (novo workflow) e `projetos/tissia-ia/.github/workflows/oci-images.yml` (novo workflow) |
+| **Frente 3 — CI/CD Multi-Arch (`linux/arm64`)** | `projetos/PEP` e `projetos/tissia-ai` | Suporte a build `linux/arm64` (QEMU + Buildx) e publicação no GHCR (opcional/habilitado por variável), mantendo os testes atuais intactos. | `projetos/PEP/.github/workflows/oci-images.yml` (novo workflow) e `projetos/tissia-ai/.github/workflows/oci-images.yml` (novo workflow) |
 
 ---
 
@@ -83,7 +83,7 @@ O trabalho foi fatiado em **3 frentes independentes** com fronteiras de arquivos
   1. Em `projetos/PEP/.github/workflows/oci-images.yml`:
      - Disparado em `workflow_dispatch` e `push` na `main` quando `vars.OCI_BUILD_HABILITADO == 'true'` (e em PR apenas build de validação ou `workflow_dispatch` para não gastar minutos sem necessidade; incluir `pull_request` com `push: false` apenas se rápido, ou `push` na `main` + `workflow_dispatch`).
      - Usar `docker/setup-qemu-action@v3` + `docker/setup-buildx-action@v3` + `docker/login-action@v3` (GHCR `ghcr.io`) + `docker/build-push-action@v6` com `platforms: linux/arm64` para `api` (`runner`), `migrator`, `ui` e `backoffice-ui`.
-  2. Em `projetos/tissia-ia/.github/workflows/oci-images.yml`:
+  2. Em `projetos/tissia-ai/.github/workflows/oci-images.yml`:
      - Mesmo padrão (`qemu` + `buildx` + `platforms: linux/arm64`) publicando `ghcr.io/${{ github.repository_owner }}/tissia-ai:${{ github.sha }}` (e `latest`) quando `vars.OCI_BUILD_HABILITADO == 'true'` ou via `workflow_dispatch`.
   3. Validar que ambos os `Dockerfile` (`PEP` e `tissia-ia`) não possuem instruções incompatíveis com `linux/arm64`.
 

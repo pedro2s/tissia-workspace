@@ -358,7 +358,7 @@ Hoje estática em `apps/ui/src/modulos/financeiro/Financeiro.tsx`. Aba ativa e c
 
 ## Segurança e LGPD
 
-- Nada deste módulo vai à Spike.
+- Nada deste módulo vai à Tissia AI.
 - O financeiro não guarda nem mostra texto clínico. Paciente aparece pelo id curto (`P-XXXX`); o nome só no recibo, para quem tem `financeiro:receber_particular`.
 - Descrição do extrato bancário (pode conter nome e CPF de pagador) cifrada por tenant (KMS, mesmo mecanismo da RFC-PEP-002), decifrada só na tela de conciliação para `financeiro:escrever`; nunca em log nem em evento. Arquivo OFX não é guardado depois do parse (só o hash).
 - Recibo gerado sob demanda a partir dos dados imutáveis; não fica PDF com PII no armazenamento. Download do recibo e do demonstrativo grava auditoria.
@@ -393,7 +393,7 @@ Hoje estática em `apps/ui/src/modulos/financeiro/Financeiro.tsx`. Aba ativa e c
 | Q8 | Prazo de pagamento por operadora: incluir "prazo de pagamento (dias)" no cadastro de contrato da RFC-PEP-008 (hoje o rascunho lista envio, autorização, senha e recurso) | RFC-PEP-008 | Nada (fallback `prazo_pagamento_padrao_dias`) |
 | Q9 | Contrato da RFC-PEP-007 para o financeiro (valor pago por guia em centavos, valor líquido e data de pagamento do retorno) confirmado no detalhamento dela | RFC-PEP-007 | Fatia 5 |
 
-Nenhuma lacuna no contrato da Spike: o financeiro não fala com ela.
+Nenhuma lacuna no contrato da Tissia AI: o financeiro não fala com ela.
 
 ## Fatias de entrega
 

@@ -17,11 +17,11 @@ origem: tissia/docs/spike/SPK-01-api-de-clinicas-e-flags.md
 
 ## Objetivo
 
-Permitir que o integrador cadastre clínicas, altere feature flags e consulte indicadores por API, sem depender de script executado pela equipe da Spike.
+Permitir que o integrador cadastre clínicas, altere feature flags e consulte indicadores por API, sem depender de script executado pela equipe do Tissia AI.
 
 ## Motivação
 
-- Flags (`modo`, `gerar_justificativa`, `sugerir_codigos`, `decisor`, `guardar_entrada_para_avaliacao`) só mudam por `scripts/configurar_clinica.py` ([[release-plan-ia|Spike release-plan §4]]). Isso não escala além do piloto.
+- Flags (`modo`, `gerar_justificativa`, `sugerir_codigos`, `decisor`, `guardar_entrada_para_avaliacao`) só mudam por `scripts/configurar_clinica.py` ([[release-plan-ia|release-plan-ia §4]]). Isso não escala além do piloto.
 - `POST /v1/guias/analisar` autoprovisiona a clínica com `flags={}` quando o `clinica_ref` é novo (`app/api/guias.py:40-60`). Um `clinica_ref` digitado errado cria uma clínica fantasma e espalha análises.
 - O default real de `modo` é `visivel` (`app/api/guias.py:200`), mas o release plan diz `sombra`.
 - O relatório do piloto só existe como script (`scripts/relatorio_piloto.py`). Clientes standalone não têm como ver o valor entregue.
@@ -65,7 +65,7 @@ PUT /v1/clinicas/un_7f3a…
 ```
 
 - `flags` é merge parcial: chave ausente mantém o valor atual. `decisor: null` = default global.
-- `guardar_entrada_para_avaliacao: true` exige `"aceite_contratual_ref": "<id do termo>"` no mesmo corpo; sem ele, 422. Isso amarra o opt-in a um termo assinado (Spike ADR-0007).
+- `guardar_entrada_para_avaliacao: true` exige `"aceite_contratual_ref": "<id do termo>"` no mesmo corpo; sem ele, 422. Isso amarra o opt-in a um termo assinado (Tissia AI ADR-IA-0007).
 
 ### Política de integrador
 
@@ -93,7 +93,7 @@ PUT /v1/clinicas/un_7f3a…
 
 `glosas_sinalizadas_previamente` = desfechos glosados cuja última análise antes do envio tinha alerta `bloqueante` ou `aviso` relacionado. É o número do relatório "glosas que teriam sido evitadas", hoje só no script.
 
-## Impacto no modelo de dados da Spike
+## Impacto no modelo de dados do Tissia AI
 
 Migração aditiva:
 
@@ -106,7 +106,7 @@ Migração aditiva:
 
 - Indicadores são agregados; nenhum `paciente_ref` ou texto clínico na resposta.
 - Mudança de flag é auditada (quem, quando, valor anterior e novo) em tabela `clinicas_auditoria`.
-- `guardar_entrada_para_avaliacao` só liga com referência ao termo; desligar apaga `entrada_scrubbed` futura, e a retenção de 180 dias da existente segue a ADR-0007.
+- `guardar_entrada_para_avaliacao` só liga com referência ao termo; desligar apaga `entrada_scrubbed` futura, e a retenção de 180 dias da existente segue a ADR-IA-0007.
 
 ## Compatibilidade
 
@@ -120,10 +120,10 @@ Só adições em `/v1`. Sem `exigir_clinica_cadastrada`, o autoprovisionamento c
 - [ ] Opt-in sem `aceite_contratual_ref` → 422.
 - [ ] Indicadores batem com `scripts/relatorio_piloto.py` no mesmo período (teste com fixture).
 - [ ] Snapshot OpenAPI atualizado e revisado.
-- [ ] Release plan da Spike corrigido para o default real de `modo`.
+- [ ] release-plan-ia corrigido para o default real de `modo`.
 
 ## Perguntas abertas
 
-1. O `decisor` por clínica deve ser exposto ao integrador ou ficar só para a equipe da Spike?
+1. O `decisor` por clínica deve ser exposto ao integrador ou ficar só para a equipe do Tissia AI?
 2. Indicadores por profissional (para o painel do gestor) exigem um `profissional_ref` no `analisar`. Vale adicionar como campo opcional?
 3. Desativar clínica deve bloquear também `desfechos` de análises antigas?

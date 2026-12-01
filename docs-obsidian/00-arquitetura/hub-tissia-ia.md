@@ -18,7 +18,7 @@ origem: tissia-ai/docs/README.md
 
 Fonte de verdade para implementação por fases. Cada fase é executada RFC por RFC; nenhuma RFC é iniciada sem as ADRs dela aceitas.
 
-Insumos originais (não editar): `projetos/tissia-ia/.docs/` — PRD v2.0, one-pagers dos sócios e transcrição da reunião com Thiago Polydoro (21/10/2026).
+Insumos originais (não editar): `projetos/tissia-ai/.docs/` — PRD v2.0, one-pagers dos sócios e transcrição da reunião com Thiago Polydoro (21/10/2026).
 
 ## Índice
 

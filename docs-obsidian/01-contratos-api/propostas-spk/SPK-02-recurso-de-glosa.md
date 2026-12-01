@@ -21,7 +21,7 @@ Gerar um texto de recurso de glosa ancorado nas evidências da evolução, no mo
 
 ## Motivação
 
-O contrato `v1` cobre a prevenção (`analisar`) e o registro do desfecho (`desfechos`), mas não a contestação. O design (tela 20) promete "recurso assistido por IA com evidências", e o loop de desfechos da Spike já sabe quais argumentos passam em cada operadora. Hoje esse conhecimento não volta para o usuário.
+O contrato `v1` cobre a prevenção (`analisar`) e o registro do desfecho (`desfechos`), mas não a contestação. O design (tela 20) promete "recurso assistido por IA com evidências", e o loop de desfechos do Tissia AI já sabe quais argumentos passam em cada operadora. Hoje esse conhecimento não volta para o usuário.
 
 ## Contrato proposto
 
@@ -42,8 +42,8 @@ O contrato `v1` cobre a prevenção (`analisar`) e o registro do desfecho (`desf
 }
 ```
 
-- `analise_id` ou o par (`clinica_ref`, `guia_ref`) identifica a guia; a Spike usa a última análise anterior ao envio.
-- `evolucao_clinica` é obrigatória: a evolução não é guardada na Spike (salvo opt-in) e o recurso precisa citá-la.
+- `analise_id` ou o par (`clinica_ref`, `guia_ref`) identifica a guia; o Tissia AI usa a última análise anterior ao envio.
+- `evolucao_clinica` é obrigatória: a evolução não é guardada no Tissia AI (salvo opt-in) e o recurso precisa citá-la.
 - `documentos_anexos`: rótulos dos anexos que o PEP vai juntar ao recurso (sem conteúdo). Servem para o texto referenciá-los.
 - Limites: corpo ≤ 64 KB; evolução ≤ 20.000; até 50 itens.
 
@@ -86,15 +86,15 @@ O contrato `v1` cobre a prevenção (`analisar`) e o registro do desfecho (`desf
 
 Reusa `POST /v1/analises/{id}/feedback`? Não: o recurso tem id próprio. Proposta: `POST /v1/glosas/recurso/{recurso_id}/feedback` com `item_id = "<codigo_tuss>:recurso"` e a mesma semântica de `acao`/`texto_final`.
 
-## Impacto no modelo de dados da Spike
+## Impacto no modelo de dados do Tissia AI
 
 Migração aditiva: `recursos` (id, integrador, clínica, analise_id, guia_ref, registro_ans, resposta jsonb, versões, latência, criado_em), `recursos_desfechos`, `recursos_feedbacks`. Índice por `(integrador_id, registro_ans, codigo_tuss, codigo_glosa_tuss)`.
 
 ## LGPD e segurança
 
-- Evolução passa pelo scrubber antes da IA e não é gravada (mesma regra da ADR-0007 da Spike, incluindo o opt-in).
+- Evolução passa pelo scrubber antes da IA e não é gravada (mesma regra da ADR-IA-0007, incluindo o opt-in).
 - `motivo_glosa_texto` passa pelo scrubber antes de gravar.
-- Spike ADR-0008: o argumento só usa fatos presentes na evolução ou nos rótulos de anexos. Critério ausente vira `criterios_nao_documentados`, nunca texto afirmativo. Mesma checagem de `fatos_usados` da justificativa (Spike RFC-004).
+- Tissia AI ADR-IA-0008: o argumento só usa fatos presentes na evolução ou nos rótulos de anexos. Critério ausente vira `criterios_nao_documentados`, nunca texto afirmativo. Mesma checagem de `fatos_usados` da justificativa (Tissia AI RFC-IA-004).
 
 ## Compatibilidade
 
@@ -111,6 +111,6 @@ Rotas novas em `/v1`; nada muda nas existentes.
 
 ## Perguntas abertas
 
-1. Os prazos de recurso por operadora (para alertar vencimento) ficam no PEP (contrato) ou na Spike? Proposta: no PEP.
-2. O recurso via XML TISS (`recursoGlosa` **[validar nome da mensagem]**) é gerado pelo PEP; a Spike só entrega texto. Confirmar.
+1. Os prazos de recurso por operadora (para alertar vencimento) ficam no PEP (contrato) ou no Tissia AI? Proposta: no PEP.
+2. O recurso via XML TISS (`recursoGlosa` **[validar nome da mensagem]**) é gerado pelo PEP; o Tissia AI só entrega texto. Confirmar.
 3. Precisamos do texto do laudo anexado (OCR) para evidências? Fora do escopo desta proposta.

@@ -15,11 +15,11 @@ origem: tissia/docs/rfc/RFC-PEP-006-guias-e-lotes-tiss.md
 **Fase:** P1 · **Status:** Implementada (Marco D e Onda 5 concluídas em 14/11/2026; pendências registradas em Notas de implementação) · **ADRs:** ADR-PEP-0003, ADR-PEP-0007, ADR-PEP-0008, ADR-PEP-0012, ADR-PEP-0014
 **Telas:** 13 (Revisão da guia SP/SADT — dados e checagem local), 16 (Mesa do faturista), 17 (Editor completo de guia), 18 (Gestão de lotes)
 **Requisitos:** RF-FAT-01 a RF-FAT-13
-**Depende de:** RFC-PEP-002 (beneficiário), RFC-PEP-004 (`AtendimentoFechado`, pedidos), RFC-PEP-005 (análise Spike); RFC-PEP-021 (XSD 4.03.00, campos e domínios da guia); cadastro mínimo de operadoras/contratos (versão TISS, prazo de envio)
+**Depende de:** RFC-PEP-002 (beneficiário), RFC-PEP-004 (`AtendimentoFechado`, pedidos), RFC-PEP-005 (análise Tissia AI); RFC-PEP-021 (XSD 4.03.00, campos e domínios da guia); cadastro mínimo de operadoras/contratos (versão TISS, prazo de envio)
 
 ## Objetivo
 
-Transformar o atendimento em guia TISS correta, com validações locais que sempre funcionam (mesmo sem Spike), uma fila de trabalho para o faturista ordenada por risco e prazo, e a geração do lote XML 4.03.00 validado contra o XSD. A Spike não gera XML nem fala com operadora: isso é do PEP.
+Transformar o atendimento em guia TISS correta, com validações locais que sempre funcionam (mesmo sem Tissia AI), uma fila de trabalho para o faturista ordenada por risco e prazo, e a geração do lote XML 4.03.00 validado contra o XSD. A Tissia AI não gera XML nem fala com operadora: isso é do PEP.
 
 ## Escopo
 
@@ -31,7 +31,7 @@ Transformar o atendimento em guia TISS correta, com validações locais que semp
 - [RF-FAT-04] Validações locais determinísticas: campos obrigatórios TISS 4.03.00, sexo/idade × procedimento, acessórios/excludentes, quantidades máximas, regras cadastradas da operadora, valores × tabela, prazo de envio, autorização prévia. Tabelas de regras versionadas no PEP.
 - [RF-FAT-05] Mesa do faturista: fila por risco e prazo, abas (por risco, por prazo, minhas, análise parcial), filtros (operadora, tipo, médico, pendência, competência), visões salvas, seleção e ações em lote (revalidar, atribuir, mover para lote), atalhos `J/K/X/R/L`.
 - [RF-FAT-06] Editor completo de guia com numeração dos campos TISS, procedimentos, anexos, histórico de revisões e da análise.
-- [RF-FAT-07] Revalidação individual e em massa (local + Spike, RFC-PEP-005).
+- [RF-FAT-07] Revalidação individual e em massa (local + Tissia AI, RFC-PEP-005).
 - [RF-FAT-08] Lote por operadora e competência: checagem prévia (XSD, numeração sequencial por unidade, hash, prazos, exclusão de guias com bloqueante), geração do XML na versão exigida pela operadora (4.03.00 na P1; versão anterior só se o piloto exigir **[validar]**).
 - [RF-FAT-09] Envio manual na P1: download do XML para upload no portal da operadora e registro do protocolo. Webservice TISS por operadora na P2 (ADR-PEP-0012).
 - [RF-FAT-10] Status do lote: em preparação → validado → enviado → protocolado → em análise → pago/pago parcial/rejeitado.
@@ -41,7 +41,7 @@ Transformar o atendimento em guia TISS correta, com validações locais que semp
 
 **Fora**
 
-- Ingestão do lote enviado e do demonstrativo na Spike, desfechos e glosas → RFC-PEP-007 (P2).
+- Ingestão do lote enviado e do demonstrativo na Tissia AI, desfechos e glosas → RFC-PEP-007 (P2).
 - Webservices de elegibilidade, autorização e envio de lote → P2 (parceiro ou próprio, ADR-PEP-0012).
 - Guias de honorários, internação e resumo de internação → P3.
 
@@ -97,7 +97,7 @@ CREATE TABLE guia_procedimentos (
   data_execucao date, PRIMARY KEY (guia_revisao_id, ordem)
 );
 CREATE TABLE guia_cids (tenant_id uuid NOT NULL, guia_revisao_id uuid NOT NULL REFERENCES guia_revisoes(id), codigo text NOT NULL, principal boolean NOT NULL, PRIMARY KEY (guia_revisao_id, codigo));
--- CID da guia serve à análise da Spike e à conferência interna; não existe tag de CID no XML de SP/SADT nem de consulta 4.03.00 (ADR-PEP-0012)
+-- CID da guia serve à análise da Tissia AI e à conferência interna; não existe tag de CID no XML de SP/SADT nem de consulta 4.03.00 (ADR-PEP-0012)
 
 CREATE TABLE lotes (
   id uuid PRIMARY KEY, tenant_id uuid NOT NULL, unidade_id uuid NOT NULL,
@@ -128,12 +128,12 @@ Rodam em toda nova revisão, em menos de 100 ms, sem rede. Fonte das regras, ver
 | Autorização | Exigência por TUSS/operadora + senha na guia | "Sem senha de autorização" |
 | Prazo | Prazo de envio do contrato | "Vence em 2 dias" |
 
-Severidades `erro` (impede liberar para lote) e `aviso`. As mesmas checagens existem na Spike para quem não tem PEP; no PEP elas são a garantia de "nunca bloquear sem IA". `# ponytail:` duplicação consciente de regras simples PEP × Spike; unificar só se divergirem com frequência (o painel mostra a fonte de cada alerta).
+Severidades `erro` (impede liberar para lote) e `aviso`. As mesmas checagens existem na Tissia AI para quem não tem PEP; no PEP elas são a garantia de "nunca bloquear sem IA". `# ponytail:` duplicação consciente de regras simples PEP × Tissia AI; unificar só se divergirem com frequência (o painel mostra a fonte de cada alerta).
 
 ### Lote XML
 
 1. Faturista escolhe operadora e competência; o sistema propõe guias `validada` dentro do prazo.
-2. Checagem prévia: reanálise Spike das guias necessárias (gatilho `pre_lote`, RFC-PEP-005), exclusão das com erro/bloqueante (listadas), XSD da versão escolhida, numeração, hash.
+2. Checagem prévia: reanálise Tissia AI das guias necessárias (gatilho `pre_lote`, RFC-PEP-005), exclusão das com erro/bloqueante (listadas), XSD da versão escolhida, numeração, hash.
 3. Geração do XML (`mensagemTISS` / `loteGuias`) com template por versão; hash conforme a especificação TISS **[validar algoritmo e campo do hash na versão 4.03.00; ver "Dados de referência da guia"]**; validação XSD com `libxml2-wasm` (WebAssembly isolado, sem bindings C++ nativos e imune a XXE) no worker.
 4. XML salvo no armazenamento de objetos (imutável, versão por hash); `LoteGerado`.
 5. Envio manual: download + "registrar envio" (data, canal `portal`, protocolo) → `LoteEnviado`. Guias do lote vão para `enviada`.
@@ -161,7 +161,7 @@ Geração roda em job BullMQ (`lote-gerar`), com progresso por SSE. Meta: 500 gu
 - Consome `AtendimentoFechado` → cria guia(s) e publica `GuiaRascunhoCriada`.
 - Publica `GuiaRevisada` (toda nova revisão), `GuiaValidada`, `LoteEmPreparacao`, `LoteGerado`, `LoteEnviado`.
 - Consome `AnaliseTissiaAiConcluida` → atualiza `risco`, `score_risco`, `analise_estado` da guia (ordenação da mesa).
-- `LoteEnviado` é consumido na P2 pela RFC-PEP-007 (ingestão do lote na Spike e prazo de retorno).
+- `LoteEnviado` é consumido na P2 pela RFC-PEP-007 (ingestão do lote na Tissia AI e prazo de retorno).
 
 ### Dados de referência da guia (ADR-PEP-0024)
 
@@ -183,13 +183,13 @@ Geração roda em job BullMQ (`lote-gerar`), com progresso por SSE. Meta: 500 gu
 
 - XML contém PII (nome, carteirinha): armazenado cifrado, download auditado, acesso só a faturista/gestor da unidade.
 - Guia e revisões sob RLS; faturista não edita evolução, só a guia.
-- Indicação clínica alterada pelo faturista fica registrada como revisão com autor; aceitar justificativa da Spike exige papel `medico` quando a unidade configurar (a CFM atribui o conteúdo clínico ao médico **[validar]**).
+- Indicação clínica alterada pelo faturista fica registrada como revisão com autor; aceitar justificativa da Tissia AI exige papel `medico` quando a unidade configurar (a CFM atribui o conteúdo clínico ao médico **[validar]**).
 
 ## Critérios de aceite
 
 - [x] `UPDATE` em `guia_revisoes` falha; nova revisão com `base` antiga → 409. *(fatia 6; teste com 5 revisões simultâneas)*
 - [x] Transições inválidas rejeitadas (teste de tabela de estados). *(fatia 1, `@pep/contracts`)*
-- [x] Validações locais: casos positivo/negativo para cada grupo; Spike desligada não altera o resultado local. *(fatias 3 e 8; E2E com a Spike fora do ar)* Falta: regras da operadora, sexo e idade, autorização e prazo (ver "Fica fora da onda 5").
+- [x] Validações locais: casos positivo/negativo para cada grupo; Tissia AI desligada não altera o resultado local. *(fatias 3 e 8; E2E com a Tissia AI fora do ar)* Falta: regras da operadora, sexo e idade, autorização e prazo (ver "Fica fora da onda 5").
 - [x] Validações de obrigatoriedade vêm de `ref_campos_guia` carregada da publicação oficial; manifesto com a competência vigente. *(fatia 3)*
 - [x] Nenhuma tag de CID no XML de SP/SADT ou consulta. *(testes do gerador)*
 - [x] Lote gerado valida no XSD oficial 4.03.00 (arquivos XSD versionados no repo) para conjunto de guias de exemplo de consulta e SP/SADT. *(fatias 4 e 8)*
@@ -211,7 +211,7 @@ Geração roda em job BullMQ (`lote-gerar`), com progresso por SSE. Meta: 500 gu
 **Marco D / D4 (09/11/2026): rascunho da guia e Mesa do faturista por risco (tela 16).**
 
 - Tabela `guias` ampliada de forma aditiva com o espelho de ordenação da mesa (`profissional_id`, `numero_prestador`, `risco`, `score_risco`, `analise_estado`, `prazo_envio_dias`, `pendencia_principal`, `valor_total_centavos`) sob RLS por tenant.
-- `ProntuarioService.fechar` cria a guia já espelhando o risco, o score e a pendência principal da última análise da Spike; `ProntuarioService.analisar` sincroniza a guia existente quando uma reanálise conclui.
+- `ProntuarioService.fechar` cria a guia já espelhando o risco, o score e a pendência principal da última análise da Tissia AI; `ProntuarioService.analisar` sincroniza a guia existente quando uma reanálise conclui.
 - `GET /api/v1/guias?risco=` (`guias:ler`) devolve os 5 KPIs do topo (`naFila`, `riscoAlto`, `prazo48h`, `prontas`, `valorTotalCentavos`) e a lista ordenada por `scoreRisco DESC` (com guias `parcial` posicionadas entre `medio` e `baixo`, e desempate por `prazoEnvioDias ASC`).
 - Tela `/faturamento` (`apps/ui/src/modulos/faturamento/MesaFaturista.tsx`), fiel ao design F16: KPIs reais, abas "Fila por risco" e "Análise parcial", seleção de linhas e atalhos `J/K/X/L`. Os chips de filtro (operadora, tipo, médico, pendência, competência), as abas "Por prazo"/"Minhas" e as ações em massa aparecem como no design, mas desabilitados (P1). O painel "Gerar lote XML" calcula operadora, guias prontas (`guiaProntaParaLote`, `@pep/contracts`), prazo e total; XSD, numeração e hash aparecem como `P1`, sem fingir checagem.
 - **Desvios:** sem tabela `guia_revisoes` separada nem máquina completa de estados (`em_revisao → validada → em_lote → enviada`); valores calculados pela `TABELA_PRECOS_SINTETICA_CENTAVOS` (`@pep/contracts`); validações locais determinísticas completas, editor completo de guia (tela 17) e geração/validação XSD de lote XML 4.01 (tela 18) ficam para a P1.
@@ -267,7 +267,7 @@ Geração roda em job BullMQ (`lote-gerar`), com progresso por SSE. Meta: 500 gu
 - **Desvio do canvas:** "Novo lote" abre um formulário na própria tela (registro ANS e competência) em vez de levar à Mesa, porque a Mesa lista guias por nome de operadora e o lote precisa do registro ANS. O painel "Gerar lote XML" da Mesa agora leva a Lotes e deixou de ser inerte; "Baixar relatório da checagem" continua inerte (a checagem está na lista de guias do lote).
 - Visíveis e inertes (`aria-disabled` + `title`): "Importar lote enviado" e "Baixar protocolo" (RFC-PEP-007, P2) e os filtros da lista (próxima fatia). "Aguardando demonstrativo" é a etapa final, sempre pendente até a P2.
 - Os valores dos lotes vêm da tabela de preços sintética (aviso no `title` da célula); o contrato entra com a RFC-PEP-008.
-- E2E: `lote.spec.ts` percorre guia liberada → operadora sem guia (422 com motivo) → lote → download do XML (nome, `ENVIO_LOTE_GUIAS`, `4.03.00`, número da guia) → envio registrado → guia enviada e somente leitura; o médico só vê. Passa também com a Spike fora do ar.
+- E2E: `lote.spec.ts` percorre guia liberada → operadora sem guia (422 com motivo) → lote → download do XML (nome, `ENVIO_LOTE_GUIAS`, `4.03.00`, número da guia) → envio registrado → guia enviada e somente leitura; o médico só vê. Passa também com a Tissia AI fora do ar.
 - **Fica para a próxima fatia:** guia de consulta, ações em lote e filtros `nuqs` da Mesa e dos Lotes, remover guia do lote, reanálise `pre_lote`, relatório da checagem em PDF/CSV e a conferência do hash TISS com um lote oficial.
 
 **Onda 5, fechamento (14/11/2026): fatias 6 a 9 e o que ficou de fora.**
@@ -280,7 +280,7 @@ Geração roda em job BullMQ (`lote-gerar`), com progresso por SSE. Meta: 500 gu
   - Regras da operadora (quantidade máxima, excludentes, valores × contrato): dependem do backoffice (RFC-PEP-018, B0) e do contrato (RFC-PEP-008, fatias 1 e 2). Os valores do lote seguem da tabela sintética.
   - Sexo e idade × procedimento (fonte oficial a validar), autorização por TUSS/operadora e prazo de envio.
   - Hash do `epilogo` conferido contra um lote oficial com hash conhecido (**continua [validar]**) e assinatura do XML (configurável por operadora, desligada).
-  - Senha de autorização e data de execução reais no XML; guia manual (`POST /guias`); reanálise `pre_lote` na Spike; relatório da checagem em PDF/CSV; remover guia do lote; visões salvas e "atribuir" a outra pessoa; job BullMQ com SSE na geração (hoje síncrona; o p95 da Mesa não depende dele).
+  - Senha de autorização e data de execução reais no XML; guia manual (`POST /guias`); reanálise `pre_lote` na Tissia AI; relatório da checagem em PDF/CSV; remover guia do lote; visões salvas e "atribuir" a outra pessoa; job BullMQ com SSE na geração (hoje síncrona; o p95 da Mesa não depende dele).
 - **Ambiente:** o teste do worker (Redis e BullMQ) de `spike.spec.ts` falha quando outra API consome as mesmas filas do Redis (por exemplo `pnpm demo:dev` em paralelo): passou 123/123 sem ela. Não é regressão da onda.
 
 **Revisão do PR da onda 5 (14/11/2026): correções antes do merge.** Uma revisão independente do diff (agente de revisão de hardening, só leitura) apontou o que segue; cada item foi confirmado no código e corrigido.
@@ -297,7 +297,7 @@ Geração roda em job BullMQ (`lote-gerar`), com progresso por SSE. Meta: 500 gu
 
 - **Data do preço = a do lote.** `FaturamentoService.dataDoPreco` (`faturamento.service.ts`): consulta usa `dataAtendimento`; SP/SADT usa `dataSolicitacao`; sem data válida, o dia de criação da guia em fuso de Brasília (`America/Sao_Paulo`, antes UTC). Só vale `AAAA-MM-DD` real do calendário (`dataIsoValida`: rejeita `2026-02-30`, `30/11/2026`, ano `0000`); texto livre malformado não chega mais ao SQL `date`. Vale em `detalhe`, `transicionar`, registrar revisão, criar rascunho e no consumidor de reajuste `faturamento.contrato_atualizado`. Antes, SP/SADT era precificada por `dataAtendimento` ou por "hoje" em UTC. Valores já gravados só mudam na próxima revisão ou reajuste. Testes: `apps/api/test/faturamento-preco-data.spec.ts` (22).
 - **Mesma proteção em `validarRevisao`:** a data de execução usada nas regras de autorização também só aceita `AAAA-MM-DD` válido (antes, data ruim dava 500 em `GET /guias/:id` de consulta); o fallback segue o dia de hoje em UTC.
-- **`GuiaDetalhe` aditivo** (`packages/contracts/src/faturamento.ts`, todos `.optional()`, `.strict()` mantido): `pacienteNome` (só com `pacientes:ler`), `profissionalNome`, `precosUnitariosCentavos` (preço do contrato por TUSS, na data acima) e `atendimentoDisponivel` (`false` quando o `atendimento_id` não existe: `guias.atendimento_id` não tem FK, guia importada ou de demonstração pode apontar para atendimento inexistente; a UI então desabilita "Abrir atendimento"). Os nomes são resolvidos fora da transação, em `try/catch` (falha vira `null`, sem 500) e com log `faturamento.nomes_da_guia_indisponiveis` (só id e tipo do erro). Snapshot `apps/api/openapi/openapi.json` regenerado (`pnpm --filter @pep/api openapi`). **Nenhum desses campos vai ao `SpikeAdapter`:** o diff não toca `modulos/tissia-ai` e nada lá lê `GuiaDetalhe`.
+- **`GuiaDetalhe` aditivo** (`packages/contracts/src/faturamento.ts`, todos `.optional()`, `.strict()` mantido): `pacienteNome` (só com `pacientes:ler`), `profissionalNome`, `precosUnitariosCentavos` (preço do contrato por TUSS, na data acima) e `atendimentoDisponivel` (`false` quando o `atendimento_id` não existe: `guias.atendimento_id` não tem FK, guia importada ou de demonstração pode apontar para atendimento inexistente; a UI então desabilita "Abrir atendimento"). Os nomes são resolvidos fora da transação, em `try/catch` (falha vira `null`, sem 500) e com log `faturamento.nomes_da_guia_indisponiveis` (só id e tipo do erro). Snapshot `apps/api/openapi/openapi.json` regenerado (`pnpm --filter @pep/api openapi`). **Nenhum desses campos vai ao `Módulo tissia-ai (TissiaAiClient / TissiaAiService)`:** o diff não toca `modulos/tissia-ai` e nada lá lê `GuiaDetalhe`.
 - **Guia impressa lê a guia real** (`/guia-impressa?guia=` e `/imprimir-guia?guia=`; antes eram mockups fixos). O preço impresso vem **só do contrato** (`apps/ui/src/modulos/faturamento/precosGuia.ts`): item sem preço imprime "—", sem total parcial, com a legenda de preencher à mão. O fallback para a tabela sintética existe somente com `VITE_AMBIENTE_DEMO=true`. **Desvio:** `EditorGuia.tsx` ainda usa o fallback sintético no total da tela (avisa no `title`) e a impressão da guia de consulta continua indisponível.
 - **UI:** a Mesa deixou de exibir o selo "Dados ilustrativos" (a fila vem da API); Lotes avisa "Mostrando os 50 lotes mais recentes" quando a lista vem cheia (limite fixo em `LotesService.listar`, sem cursor); a Mesa e o editor não citam mais RFC/fase nos textos visíveis.
 - **Risco residual:** `lotes.service.ts` (cerca das linhas 100 e 200) ainda leva data de texto livre ao SQL (erro 500 ao gerar lote com guia de data malformada). Não alterado.

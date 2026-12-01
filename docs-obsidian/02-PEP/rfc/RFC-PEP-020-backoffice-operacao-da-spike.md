@@ -10,16 +10,16 @@ tags:
 origem: tissia/docs/rfc/RFC-PEP-020-backoffice-operacao-da-spike.md
 ---
 
-# RFC-PEP-020 — Backoffice: operação da Spike
+# RFC-PEP-020 — Backoffice: operação da Tissia AI
 
-**Fase:** B2 (gatilho: SPK-06 aceita **e** mais de 10 clínicas na Spike **ou** primeiro integrador externo em produção) · **Status:** Implementada · **ADRs:** ADR-PEP-0021, 0023
-**Telas do backoffice:** 02 (bloco Spike), 06 (integradores e chaves), 07 (observabilidade), 08 (explorador de análises), 09 (incidentes), 10 (modelos e roteamento), 11 (prompts), 12 (avaliações), 13 (bases), 14 (regras), 15 (DUT), 16 (feedback e desfechos), 17 (modelo de risco)
+**Fase:** B2 (gatilho: SPK-06 aceita **e** mais de 10 clínicas na Tissia AI **ou** primeiro integrador externo em produção) · **Status:** Implementada · **ADRs:** ADR-PEP-0021, 0023
+**Telas do backoffice:** 02 (bloco Tissia AI), 06 (integradores e chaves), 07 (observabilidade), 08 (explorador de análises), 09 (incidentes), 10 (modelos e roteamento), 11 (prompts), 12 (avaliações), 13 (bases), 14 (regras), 15 (DUT), 16 (feedback e desfechos), 17 (modelo de risco)
 **Requisitos:** RF-BKO-12…16 ([[PRD-003-backoffice|PRD-003]])
 **Depende de:** RFC-PEP-017; [[SPK-06-api-de-operacao|SPK-06]] (e SPK-05 para chaves) implementadas no `tissia-ai`
 
 ## Objetivo
 
-Dar à equipe uma tela única para a saúde e o estado da Spike, sem acessar o banco dela e sem editar conteúdo fora do git (ADR-PEP-0023).
+Dar à equipe uma tela única para a saúde e o estado da Tissia AI, sem acessar o banco dela e sem editar conteúdo fora do git (ADR-PEP-0023).
 
 ## Escopo por tela
 
@@ -40,15 +40,15 @@ Dar à equipe uma tela única para a saúde e o estado da Spike, sem acessar o b
 
 ## Esboço de design
 
-- O módulo `backoffice` tem um cliente `SpikeOperacaoClient` que repassa o token do operador (ADR-PEP-0023). Timeout de 5 s; falha da Spike → a tela mostra "indisponível", sem retry automático.
-- Nada da Spike é persistido no PEP, salvo a trilha interna (ação e ids).
-- Segunda aprovação: `aprovacoes_internas` (plataforma) com ação, payload hash, solicitante e aprovador ≠ solicitante; a ação só é enviada à Spike depois de aprovada.
+- O módulo `backoffice` tem um cliente `TissiaAiOperacaoClient` que repassa o token do operador (ADR-PEP-0023). Timeout de 5 s; falha da Tissia AI → a tela mostra "indisponível", sem retry automático.
+- Nada da Tissia AI é persistido no PEP, salvo a trilha interna (ação e ids).
+- Segunda aprovação: `aprovacoes_internas` (plataforma) com ação, payload hash, solicitante e aprovador ≠ solicitante; a ação só é enviada à Tissia AI depois de aprovada.
 
 ## Perguntas abertas
 
-1. A aprovação de DUT pelo backoffice registra um check no PR do GitHub (via app) ou só na Spike?
+1. A aprovação de DUT pelo backoffice registra um check no PR do GitHub (via app) ou só na Tissia AI?
 2. Ferramenta de incidentes e status page (Better Stack, Statuspage, própria)?
-3. Esta RFC deveria morar no `tissia-ai`, se a Spike ganhar equipe própria (ADR-PEP-0023)?
+3. Esta RFC deveria morar no `tissia-ai`, se a Tissia AI ganhar equipe própria (ADR-PEP-0023)?
 
 ## Notas de implementação (22/11/2026 — PR `pedro2s/tissia#41`)
 

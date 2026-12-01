@@ -25,7 +25,7 @@ Decisão em aberto nº 5 do design de produto: como trazer clientes de iClinic, 
 - **Prontuário legado** entra como **documento anexo somente leitura** (PDF/HTML por atendimento) na linha do tempo, marcado com a origem; não é convertido em evolução estruturada nem versionado como registro nosso.
 - Deduplicação de paciente por CPF + data de nascimento, com revisão humana em caso de dúvida.
 - Cada importação é um job auditado (quem, quando, arquivo, contagens), reversível até o primeiro uso dos dados.
-- A extensão Chrome (Spike F5) segue como porta de entrada antes da migração, sem depender dela.
+- A extensão Chrome (Tissia AI F5) segue como porta de entrada antes da migração, sem depender dela.
 
 ## Alternativas consideradas
 
@@ -38,6 +38,6 @@ Decisão em aberto nº 5 do design de produto: como trazer clientes de iClinic, 
 ## Consequências
 
 - Escopo da P3 inclui um importador por concorrente-alvo, priorizado pela base de vendas.
-- Prontuário legado não alimenta a Spike automaticamente (sem estrutura nem consentimento original).
+- Prontuário legado não alimenta a Tissia AI automaticamente (sem estrutura nem consentimento original).
 
 **Para aceitar:** levantar com Thiago/vendas quais concorrentes predominam na base-alvo e que formatos de export cada um oferece; jurídico validar tratamento do prontuário legado (controladora = clínica).

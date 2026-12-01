@@ -15,7 +15,7 @@ aliases:
 
 # Arquitetura Macro do Ecossistema Tissia
 
-Visão consolidada da arquitetura distribuída entre o **PEP Tissia** (`projetos/PEP`, monorepo TypeScript) e o motor de IA anti-glosa **Tissia IA** (`projetos/tissia-ia`, backend FastAPI/Python).
+Visão consolidada da arquitetura distribuída entre o **PEP Tissia** (`projetos/PEP`, monorepo TypeScript) e o motor de IA anti-glosa **Tissia IA** (`projetos/tissia-ai`, backend FastAPI/Python).
 
 ## 1. Topologia de Serviços e Limites de Domínio
 
@@ -32,7 +32,7 @@ flowchart LR
     KCL["Keycloak 26<br/>OIDC / MFA / FIDO2"]
   end
 
-  subgraph IA["Motor de IA (projetos/tissia-ia - FastAPI / Python 3.12)"]
+  subgraph IA["Motor de IA (projetos/tissia-ai - FastAPI / Python 3.12)"]
     FAPI["API Tissia IA v1<br/>Pydantic v2 extra=forbid"]
     PII["Scrubber PII<br/>app/pii.py (Em Memória)"]
     REG["Motor Regras + XML TISS<br/>YAML + Bases Oficiais ANS"]
@@ -55,7 +55,7 @@ flowchart LR
   WRK <--> RED
   WRK <--> PG_PEP
 
-  API -->|"SpikeAdapter (HTTPS/REST, timeout 6s)"| FAPI
+  API -->|"TissiaAiClient/TissiaAiService (HTTPS/REST, timeout 6s)"| FAPI
   WRK -->|"Feedback / Desfechos / Lotes"| FAPI
   FAPI --> PII --> LLM
   FAPI --> REG --> PG_IA
@@ -72,7 +72,7 @@ flowchart LR
 sequenceDiagram
   autonumber
   actor Med as Médico / Faturista (@pep/ui)
-  participant Api as @pep/api (SpikeAdapter)
+  participant Api as @pep/api (TissiaAiClient/TissiaAiService)
   participant Db as Postgres PEP (RLS)
   participant AI as tissia-ia (FastAPI)
   participant Vtx as Vertex AI (Gemini 3.x)
@@ -118,7 +118,7 @@ sequenceDiagram
 
 - **Índice Mestre:** [[MOC-Index]]
 - **Hub do PEP (`projetos/PEP`):** [[hub-pep-tissia]] · [[modelo-de-dados-pep]] · [[integracoes-externas]]
-- **Hub do Motor de IA (`projetos/tissia-ia`):** [[hub-tissia-ia]] · [[runbook-operacao-ia]]
+- **Hub do Motor de IA (`projetos/tissia-ai`):** [[hub-tissia-ia]] · [[runbook-operacao-ia]]
 - **Contratos entre Serviços:** [[manual-integracao-tissia-ia-v1]] · [[mapeamento-pep-tissia-ia]] · [[indice-contratos-e-schemas]]
 - **Governança e Segurança:** [[conformidade-regulatoria]] · [[ADR-PEP-0005-spike-adapter]] · [[ADR-IA-0007-minimizacao-de-dados]]
 

@@ -13,17 +13,17 @@ origem: tissia/docs/marca.md
 
 # Marca Tissia
 
-Fonte visual: página **00 · Marca** do [canvas do design](https://claude.ai/code/artifact/f1aa775e-58db-457c-b094-c147a8d8b48d). Em 09/11/2026 o produto deixou de se chamar "MedScribe" (nome já usado por terceiros) e passou a **Tissia**; o backoffice, a Spike e todo o texto dos docs seguem o novo nome. A página abaixo resume as regras para quem implementa; em dúvida, vale o canvas.
+Fonte visual: página **00 · Marca** do [canvas do design](https://claude.ai/code/artifact/f1aa775e-58db-457c-b094-c147a8d8b48d). Em 09/11/2026 o produto deixou de se chamar "MedScribe" (nome já usado por terceiros) e passou a **Tissia**; o backoffice, a Tissia AI e todo o texto dos docs seguem o novo nome. A página abaixo resume as regras para quem implementa; em dúvida, vale o canvas.
 
 ## Nome
 
 | Onde | Como escrever |
 | :--- | :--- |
 | Texto corrido e interface | **Tissia** ("Entrar na Tissia", "a Tissia atua como operadora") |
-| O produto de prontuário, em contraste com a Spike ou com outros PEPs | **PEP Tissia** |
-| A IA anti-glosa | **Tissia IA**; o codinome técnico **Spike** continua nos docs e no backoffice ("Tissia IA (Spike)") |
+| O produto de prontuário, em contraste com a Tissia AI ou com outros PEPs | **PEP Tissia** |
+| A IA anti-glosa | **Tissia IA**; o antigo codinome da prova de conceito permanece apenas em identificadores históricos e no backoffice |
 | Backoffice interno | **Tissia Backoffice** |
-| Repositório da Spike | `tissia-ai` (antes `medscribe-ai`) |
+| Repositório da Tissia AI | `tissia-ai` (antes `medscribe-ai`) |
 | Prefixos de documento e pacote | `PEP`, `ADR-PEP-NNNN`, `RFC-PEP-NNN`, `@pep/*` **não mudam**: "PEP" é a categoria do produto, não a marca |
 
 ## Logotipo e símbolo

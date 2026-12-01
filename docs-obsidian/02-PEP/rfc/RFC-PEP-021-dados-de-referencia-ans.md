@@ -15,7 +15,7 @@ origem: tissia/docs/rfc/RFC-PEP-021-dados-de-referencia-ans.md
 **Fase:** P1, pré-requisito da onda 5 (RFC-PEP-006) e da fatia 0 da RFC-PEP-008 · **Status:** Implementada (fatias 1–3 entregues em 14/11/2026; fatias 4–6 planejadas, ver Notas de implementação) · **ADRs:** ADR-PEP-0003, ADR-PEP-0008, ADR-PEP-0012, ADR-PEP-0017, ADR-PEP-0019, ADR-PEP-0024
 **Telas:** Início (card "Sistema"), barra superior (versão TISS), backoffice "Bases" (via RFC-PEP-020)
 **Requisitos:** RF-REF-01 a RF-REF-04; RNF-11
-**Depende de:** RFC-PEP-000 (worker, migrações, grants); consumida por RFC-PEP-006 (XSD, campos, domínios), RFC-PEP-007 (Tabela 38, campos do demonstrativo e do recurso), RFC-PEP-008 (operadoras); Spike: competência por base (prompt de refinamento da Spike, ADR-PEP-0024 §Consequências)
+**Depende de:** RFC-PEP-000 (worker, migrações, grants); consumida por RFC-PEP-006 (XSD, campos, domínios), RFC-PEP-007 (Tabela 38, campos do demonstrativo e do recurso), RFC-PEP-008 (operadoras); Tissia AI: competência por base (prompt de refinamento da Tissia AI, ADR-PEP-0024 §Consequências)
 
 ## Objetivo
 
@@ -26,9 +26,9 @@ Ter no PEP, antes de gerar a primeira guia real, as bases da ANS que o faturamen
 - [RF-REF-01] Manifesto versionado de cada base (fonte, URL, versão/competência, SHA-256, licença, data de carga) e XSD do Componente de Comunicação 04.03.00 no repo.
 - [RF-REF-02] Carga idempotente por script, a partir do arquivo oficial, das tabelas `ref_campos_guia`, `ref_dominios_tiss` (inclui a Tabela 38) e `operadoras` (CADOP), mantendo todas as versões e o diff entre elas.
 - [RF-REF-03] Verificação semanal de defasagem contra as publicações da ANS, com alerta operacional no Backoffice e relatório informativo no release (não bloqueia).
-- [RF-REF-04] Status das bases (PEP e Spike) por API, no Início, na barra superior e no backoffice.
+- [RF-REF-04] Status das bases (PEP e Tissia AI) por API, no Início, na barra superior e no backoffice.
 
-**Fora:** TUSS, CID-10, DUT e Rol (dono: Spike, SPK-09); Monitoramento TISS 01.06.00 (operadora → ANS, não se aplica ao prestador); atualização automática de base (proibida pela ADR-PEP-0024); preço de referência D-TISS.
+**Fora:** TUSS, CID-10, DUT e Rol (dono: Tissia AI, SPK-09); Monitoramento TISS 01.06.00 (operadora → ANS, não se aplica ao prestador); atualização automática de base (proibida pela ADR-PEP-0024); preço de referência D-TISS.
 
 ## Design
 
@@ -126,11 +126,11 @@ CREATE TABLE ref_verificacoes (             -- resultado do job semanal
 
 ### Verificação no release (`pnpm --filter @pep/api ref:verificar`, informativa)
 
-Decisão de 13/11/2026 (ADR-PEP-0024): **não bloqueia**. Roda no pipeline de release e imprime, por base, `em_dia`, `defasada` ou `erro`, e compara a competência do PEP com a da Spike (`versao_bases`, quando a Spike expuser). Sai sempre com código 0; o responsável pelo release lê o relatório e decide. `--estrito` existe como opção para quem quiser reprovar manualmente, mas não é usado no pipeline. Sem `EXCECOES.yaml`. A mesma lógica alimenta o alerta no Backoffice, que é o dono da manutenção.
+Decisão de 13/11/2026 (ADR-PEP-0024): **não bloqueia**. Roda no pipeline de release e imprime, por base, `em_dia`, `defasada` ou `erro`, e compara a competência do PEP com a da Tissia AI (`versao_bases`, quando a Tissia AI expuser). Sai sempre com código 0; o responsável pelo release lê o relatório e decide. `--estrito` existe como opção para quem quiser reprovar manualmente, mas não é usado no pipeline. Sem `EXCECOES.yaml`. A mesma lógica alimenta o alerta no Backoffice, que é o dono da manutenção.
 
 ### API e telas
 
-- `GET /api/v1/referencias/status` (`organizacao:ler`): `{ bases: [{ base, dono: 'pep' | 'spike', versao, carregadoEm, situacao, versaoPublicada }] }`, schema em `@pep/contracts`. As bases da Spike vêm da competência que ela expuser; até lá, só `versao_bases`.
+- `GET /api/v1/referencias/status` (`organizacao:ler`): `{ bases: [{ base, dono: 'pep' | 'spike', versao, carregadoEm, situacao, versaoPublicada }] }`, schema em `@pep/contracts`. As bases da Tissia AI vêm da competência que ela expuser; até lá, só `versao_bases`.
 - Início: o card "Sistema" troca o texto fixo ("Bases de regras atualizadas: TISS 4.01 e Rol ANS") pelos dados reais; base defasada vira aviso.
 - Barra superior: a versão TISS mostrada vem do manifesto.
 - Backoffice "Bases" (dono da manutenção): status, alerta de defasagem e acompanhamento da carga, pelo backend do backoffice (ADR-PEP-0021), na RFC-PEP-020.
@@ -149,7 +149,7 @@ Decisão de 13/11/2026 (ADR-PEP-0024): **não bloqueia**. Roda no pipeline de re
 - [ ] Todo domínio referenciado em `ref_campos_guia` existe em `ref_dominios_tiss`; Tabela 38 com 470 termos na 202609.
 - [ ] XSD 4.03.00 compila com `libxml2-wasm`; nenhum arquivo `Monitoramento` no diretório.
 - [ ] Job semanal grava `ref_verificacoes` e marca `erro` quando a página muda de layout (teste com HTML de exemplo).
-- [ ] `ref:verificar` lista cada base como em dia, defasada ou erro, compara com a Spike e sai com código 0 no pipeline.
+- [ ] `ref:verificar` lista cada base como em dia, defasada ou erro, compara com a Tissia AI e sai com código 0 no pipeline.
 - [ ] `GET /referencias/status` e o card do Início mostram versões reais; testes de API e E2E.
 
 ## Riscos
@@ -175,7 +175,7 @@ Decisão de 13/11/2026 (ADR-PEP-0024): **não bloqueia**. Roda no pipeline de re
 3. **Operadoras (CADOP):** carga na tabela `operadoras`. Destrava a fatia 0 da RFC-PEP-008.
 4. **Defasagem e relatório de release:** job semanal, `ref_verificacoes`, `ref:verificar` (informativo).
 5. **Status nas telas:** `GET /referencias/status`, Início e barra superior; backoffice na RFC-PEP-020.
-6. **Competência da Spike no relatório:** quando a Spike expuser a competência por base.
+6. **Competência da Tissia AI no relatório:** quando a Tissia AI expuser a competência por base.
 
 ## Notas de implementação
 
@@ -184,9 +184,9 @@ Decisão de 13/11/2026 (ADR-PEP-0024): **não bloqueia**. Roda no pipeline de re
 - **Comando:** `pnpm --filter @pep/api ref:carregar <base> <arquivo>` (`apps/api/scripts/ref/carregar.ts`). Sem `--nova-versao` confere o SHA-256 do arquivo contra `apps/api/ref/MANIFEST.yaml` e recusa se divergir; com `--nova-versao --versao V` grava a entrada nova no manifesto (para revisar em PR). Idempotente: o mesmo arquivo uma segunda vez não faz nada, e outro arquivo para a mesma versão é recusado.
 - **Bases carregadas e conferidas:** `tiss_xsd` 4.03.00 (pacote 202511; 7 XSD em `ref/tiss/4.03.00`, sem Monitoramento nem WSDL; o ZIP tem o mesmo SHA-256 registrado pelo projeto `tiss`, `db8640e…`), `campos_guia` 202511 (18 documentos: guias, demonstrativos e anexos, com a SP/SADT e a consulta entre eles), `dominios_tiss` 202609 (58 terminologias, Tabela 38 com os 470 termos) e `operadoras` (CADOP publicado em 13/11/2026, 1.101 ativas).
 - **Desvio 1, sem caminho de tag:** a planilha de Conteúdo e Estrutura não traz o caminho da tag XML. `ref_campos_guia` usa a chave `(versao_ref, documento, ordem)` e guarda termo, número do campo (1–68 da SP/SADT, mais os adicionais 89 e 90), tipo, tamanho, formato, descrição, condição e a tabela de domínio citada na descrição. A ligação campo ↔ tag do XSD fica para a RFC-PEP-006 (gerador de XML).
-- **Desvio 2, Tab 87 e Tab 63:** as abas `Tab 63` e `Tab 87 - Lista de terminologias` não têm o formato de terminologia e não entram. A 87 é a lista das terminologias TUSS (18, 19, 20, 22…), que moram na Spike (SPK-09); por isso o teste de integridade aceita a 87 como domínio citado e não carregado.
+- **Desvio 2, Tab 87 e Tab 63:** as abas `Tab 63` e `Tab 87 - Lista de terminologias` não têm o formato de terminologia e não entram. A 87 é a lista das terminologias TUSS (18, 19, 20, 22…), que moram na Tissia AI (SPK-09); por isso o teste de integridade aceita a 87 como domínio citado e não carregado.
 - **CADOP:** a versão é a data de publicação (`Last-Modified` do arquivo), a carga faz upsert das ativas e marca como `ativa = false` quem saiu do arquivo (nunca apaga). Só entra o cadastro da empresa (registro, razão social, nome fantasia, CNPJ, modalidade, UF); representante, telefone e e-mail do CADOP ficam de fora. A tabela `operadoras` mora em `src/modulos/contratos/schema.ts` (RFC-PEP-008).
 - **Permissões:** `db:rls` revoga INSERT, UPDATE, DELETE e TRUNCATE de `app_rw` e `app_admin` em `ref_*` e `operadoras`; teste confirma.
 - **Banco novo:** as tabelas nascem vazias. Rode os `ref:carregar` com os arquivos oficiais baixados (pacotes da ANS e `Relatorio_cadop.csv`) antes de usar o faturamento; a RFC-PEP-006 deve checar a carga e avisar quando faltar.
-- **Licença dos XSD e da Tabela 38 (Q3):** resolvida em 14/11/2026, ver tabela de perguntas. Fatias 4 a 6 (defasagem, `GET /referencias/status`, competência da Spike) seguem como estão.
+- **Licença dos XSD e da Tabela 38 (Q3):** resolvida em 14/11/2026, ver tabela de perguntas. Fatias 4 a 6 (defasagem, `GET /referencias/status`, competência da Tissia AI) seguem como estão.
 

@@ -47,12 +47,12 @@ Contratos aditivos em `@pep/contracts`: `Atendimento.indicacaoPedidos`, `CriarPe
 
 | Fatia | Escopo | Branch |
 | :--- | :--- | :--- |
-| **G1** | API da indicação única: `PUT /atendimentos/:id/indicacao-pedidos`, pedido herda a indicação, editar pedido atualiza a do atendimento, Campo 23 da revisão 1, XML e Spike, seed clínico | `feat/guia-g1` |
+| **G1** | API da indicação única: `PUT /atendimentos/:id/indicacao-pedidos`, pedido herda a indicação, editar pedido atualiza a do atendimento, Campo 23 da revisão 1, XML e Tissia AI, seed clínico | `feat/guia-g1` |
 | **G2** | UI do médico (05a–08): um campo de indicação por atendimento; pedidos só com exame e quantidade | `feat/guia-g2` |
 | **G3** | API do resolvedor de dados da guia: `GET /api/v1/guias/:id/sugestao-dados`, preenchimento no fechamento do atendimento | `feat/guia-g3` |
 | **G4** | UI do Editor de guia (tela 17): usa a sugestão, não sobrescreve, mostra a origem, pendências com atalho para o cadastro | `feat/guia-g4` |
 | **G5** | Cadastros de origem: `codigoContratado` no contrato (API + tela), conselho/número/UF/CBO do profissional (API + tela) | `feat/guia-g5` |
-| **G6** | Documentação: ADR, notas nas RFCs, manual de integração (se a Spike for tocada) | `docs/guia-indicacao-e-autopreenchimento` |
+| **G6** | Documentação: ADR, notas nas RFCs, manual de integração (se o Tissia AI for tocado) | `docs/guia-indicacao-e-autopreenchimento` |
 | **S7** (depois do merge de G1–G5) | Seed da demo + e2e: contrato com código, CBO e CNES nos dados da demo; specs atualizados; roteiro da Carla | — |
 
 Dependências: G2 depende do contrato de G1; G4 do de G3; G3 e G4 dependem de G5 só para os dados existirem (o contrato já está na fundação). Conflitos esperados: `prontuario.service` (G1 × G3, no ponto de `criarRascunho`) e `faturamento.service`; o orquestrador resolve na integração e regenera o snapshot OpenAPI **uma vez**.

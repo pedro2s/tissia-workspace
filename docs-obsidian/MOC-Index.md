@@ -25,7 +25,7 @@ Mapa de Conteúdo (_Map of Content_) central do Workspace Unificado Tissia — *
 
 - **Código-Fonte Ativo:**
   - `projetos/PEP` (`~/dev/pedro/tissia`) — Monorepo TypeScript (`@pep/ui`, `@pep/backoffice`, `@pep/api`, `@pep/contracts`)
-  - `projetos/tissia-ia` (`~/dev/pedro/tissia-ai`) — Motor de IA anti-glosa (Python 3.12 + FastAPI + Pydantic v2 + PostgreSQL/pgvector + Vertex AI)
+  - `projetos/tissia-ai` (`~/dev/pedro/tissia-ai`) — Motor de IA anti-glosa (Python 3.12 + FastAPI + Pydantic v2 + PostgreSQL/pgvector + Vertex AI)
 - **Referências Somente Leitura (`Read-Only`):**
   - `referencias/tiss` — Biblioteca Python/MCP/CLI e schemas oficiais TISS/ANS
   - `referencias/tissia-ai-tunning` — Tabelas brutas TUSS/ANS e XSDs TISS v4.03.00
@@ -57,7 +57,7 @@ Mapa de Conteúdo (_Map of Content_) central do Workspace Unificado Tissia — *
 ### Contratos Canônicos (`PEP` ↔ `tissia-ia`)
 
 - [[manual-integracao-tissia-ia-v1|Manual de Integração Tissia IA v1 (Fonte da Verdade HTTP/JSON)]]
-- [[mapeamento-pep-tissia-ia|Mapeamento PEP ↔ Tissia IA (SpikeAdapter e Lacunas)]]
+- [[mapeamento-pep-tissia-ia|Mapeamento PEP ↔ Tissia IA (TissiaAiClient / TissiaAiService e lacunas)]]
 - [[indice-contratos-e-schemas|Índice de Contratos e Schemas no Código (@pep/contracts, OpenAPI, Pydantic)]]
 - [[validacao-integracao-tissia-ia|Roteiro de Validação da Integração]]
 - [[ensaios-postman-api-v1|Ensaios Postman API v1]]
@@ -87,7 +87,7 @@ Mapa de Conteúdo (_Map of Content_) central do Workspace Unificado Tissia — *
 ### PRDs
 
 - [[PRD-001-pep-tissia|PRD-001 — PEP Tissia]]
-- [[PRD-002-spike-standalone|PRD-002 — Spike como produto standalone]]
+- [[PRD-002-spike-standalone|PRD-002 — Tissia AI como produto standalone]]
 - [[PRD-003-backoffice|PRD-003 — Backoffice interno]]
 
 ### RFCs do PEP (`RFC-PEP-000` .. `RFC-PEP-029`)
@@ -97,7 +97,7 @@ Mapa de Conteúdo (_Map of Content_) central do Workspace Unificado Tissia — *
 - [[RFC-PEP-002-paciente-e-beneficiario|RFC-PEP-002 — Paciente e beneficiário]]
 - [[RFC-PEP-003-agenda|RFC-PEP-003 — Agenda]]
 - [[RFC-PEP-004-prontuario|RFC-PEP-004 — Prontuário]]
-- [[RFC-PEP-005-spike-adapter|RFC-PEP-005 — SpikeAdapter (integração com tissia-ia)]]
+- [[RFC-PEP-005-spike-adapter|RFC-PEP-005 — Módulo tissia-ai (TissiaAiClient / TissiaAiService)]]
 - [[RFC-PEP-006-guias-e-lotes-tiss|RFC-PEP-006 — Guias e lotes TISS]]
 - [[RFC-PEP-007-retorno-e-glosas|RFC-PEP-007 — Retorno e glosas]]
 - [[RFC-PEP-008-contratos|RFC-PEP-008 — Contratos com operadoras]]
@@ -112,7 +112,7 @@ Mapa de Conteúdo (_Map of Content_) central do Workspace Unificado Tissia — *
 - [[RFC-PEP-017-backoffice-fundacoes-e-acesso|RFC-PEP-017 — Backoffice: fundações e acesso]]
 - [[RFC-PEP-018-backoffice-clinicas-e-onboarding|RFC-PEP-018 — Backoffice: clínicas e onboarding]]
 - [[RFC-PEP-019-backoffice-planos-e-cobranca|RFC-PEP-019 — Backoffice: planos e cobrança]]
-- [[RFC-PEP-020-backoffice-operacao-da-spike|RFC-PEP-020 — Backoffice: operação da Spike]]
+- [[RFC-PEP-020-backoffice-operacao-da-spike|RFC-PEP-020 — Backoffice: operação do Tissia AI]]
 - [[RFC-PEP-021-dados-de-referencia-ans|RFC-PEP-021 — Dados de referência da ANS]]
 - [[RFC-PEP-022-triagem-e-checkout-recepcao|RFC-PEP-022 — Triagem (pré-consulta), Check-out da Recepção e fronteira Médico × Faturista]]
 - [[RFC-PEP-023-faturamento-clinico-execucao-vs-solicitacao-e-retorno|RFC-PEP-023 — Separação Solicitação Externa × Execução na Unidade e Janela de Retorno]]
@@ -179,7 +179,7 @@ Mapa de Conteúdo (_Map of Content_) central do Workspace Unificado Tissia — *
 - [[ADR-PEP-0002-backend-nestjs-monolito-modular|ADR-PEP-0002 — Backend NestJS monólito modular]]
 - [[ADR-PEP-0003-postgres-rls-multitenant|ADR-PEP-0003 — PostgreSQL RLS multi-tenant]]
 - [[ADR-PEP-0004-frontend|ADR-PEP-0004 — Frontend React + Vite + Tailwind + shadcn]]
-- [[ADR-PEP-0005-spike-adapter|ADR-PEP-0005 — SpikeAdapter e pseudonimização]]
+- [[ADR-PEP-0005-spike-adapter|ADR-PEP-0005 — Módulo tissia-ai e pseudonimização]]
 - [[ADR-PEP-0006-modos-silencioso-assistido|ADR-PEP-0006 — Modos silencioso e assistido]]
 - [[ADR-PEP-0007-prontuario-imutavel|ADR-PEP-0007 — Prontuário imutável]]
 - [[ADR-PEP-0008-eventos-outbox-bullmq|ADR-PEP-0008 — Eventos com outbox transacional e BullMQ]]
@@ -187,7 +187,7 @@ Mapa de Conteúdo (_Map of Content_) central do Workspace Unificado Tissia — *
 - [[ADR-PEP-0010-identidade-keycloak|ADR-PEP-0010 — Identidade com Keycloak]]
 - [[ADR-PEP-0011-assinatura-icp-brasil|ADR-PEP-0011 — Assinatura ICP-Brasil]]
 - [[ADR-PEP-0012-motor-tiss|ADR-PEP-0012 — Motor TISS]]
-- [[ADR-PEP-0013-asr-na-spike|ADR-PEP-0013 — ASR/voz ambiental na Spike]]
+- [[ADR-PEP-0013-asr-na-spike|ADR-PEP-0013 — ASR/voz ambiental no Tissia AI]]
 - [[ADR-PEP-0014-convenio-e-particular-no-mvp|ADR-PEP-0014 — Convênio e particular no MVP]]
 - [[ADR-PEP-0015-offline-prontuario|ADR-PEP-0015 — Offline no prontuário]]
 - [[ADR-PEP-0016-migracao-de-concorrentes|ADR-PEP-0016 — Migração de concorrentes]]
@@ -197,7 +197,7 @@ Mapa de Conteúdo (_Map of Content_) central do Workspace Unificado Tissia — *
 - [[ADR-PEP-0020-backoffice-app-separado|ADR-PEP-0020 — Backoffice como app separado]]
 - [[ADR-PEP-0021-backoffice-backend|ADR-PEP-0021 — Backend do backoffice]]
 - [[ADR-PEP-0022-backoffice-sem-dado-clinico|ADR-PEP-0022 — Backoffice sem dado clínico]]
-- [[ADR-PEP-0023-spike-no-backoffice|ADR-PEP-0023 — Spike no backoffice]]
+- [[ADR-PEP-0023-spike-no-backoffice|ADR-PEP-0023 — Tissia AI no backoffice]]
 - [[ADR-PEP-0024-dados-de-referencia-ans|ADR-PEP-0024 — Dados de referência da ANS]]
 - [[ADR-PEP-0025-decisoes-scribe-e-ops-tissia-ai|ADR-PEP-0025 — Decisões de integração para Scribe e /ops/v1]]
 - [[ADR-PEP-0026-seed-de-demonstracao-modular|ADR-PEP-0026 — Seed de demonstração modular e referências opcionais]]

@@ -29,7 +29,7 @@ Projetar e disponibilizar em [`scripts/tunning/`](file:///home/pedro/dev/pedro/t
 
 ## 2. Análise Completa do Repositório Open-Source `~/dev/pedro/tiss` (`voa-tiss`)
 
-Vasculhamos integralmente o repositório `~/dev/pedro/tiss` para identificar **(a)** artefatos XML/JSON/CSV aproveitáveis no treinamento SFT e **(b)** inspirações arquiteturais para evoluir o **Spike (`tissia-ai`)** e o **PEP (`tissia`)**.
+Vasculhamos integralmente o repositório `~/dev/pedro/tiss` para identificar **(a)** artefatos XML/JSON/CSV aproveitáveis no treinamento SFT e **(b)** inspirações arquiteturais para evoluir o **Tissia AI (`tissia-ai`)** e o **PEP (`tissia`)**.
 
 ### 2.1 Artefatos de `~/dev/pedro/tiss` Aproveitados no Dataset de Treinamento (`scripts/tunning/`)
 
@@ -41,16 +41,16 @@ Vasculhamos integralmente o repositório `~/dev/pedro/tiss` para identificar **(
 | `agents/faturista/faturista/exemplos/atendimentos.csv` | Planilha de faturamento com guias SP/SADT multi-item combinando exames laboratoriais (`40301630` Hemograma Completo + `40302040` Glicose) e consultas (`10101012`). | Agrupado por `numero_guia` e pareado no Passo 2 com evolução clínica sintética de investigação de anemia e diabetes. |
 | `src/tiss/_data/sadt/fields.json` | Catálogo completo de **958 linhas** mapeando todos os **68 campos impressos** da Guia SP/SADT v4.03.00 (Nov/2025), tamanhos máximos (`st_texto500`), obrigatoriedade (`obrigatorio`, `condicional`, `opcional`) e tabelas de domínio fechadas (Tabelas 23, 26, 35, 36, 39, 48, 50, 52, 61, 75, 76, 77, 87). | Utilizado como referência canônica para o schema [`scripts/tunning/schemas.py`](file:///home/pedro/dev/pedro/tissia-ai/scripts/tunning/schemas.py) (inclusive confirmando que na Tabela 50 o código vigente para Exame é `"23"` e que o formulário SP/SADT v4.03.00 não exporta CID-10 no XML). |
 
-### 2.2 Inspirações de `~/dev/pedro/tiss` para Evoluir o Spike (`tissia-ai`) e o PEP (`tissia`)
+### 2.2 Inspirações de `~/dev/pedro/tiss` para Evoluir a Tissia AI (`tissia-ai`) e o PEP (`tissia`)
 
-#### A. Evoluções Recomendadas para o Spike (`tissia-ai`)
+#### A. Evoluções Recomendadas para a Tissia AI (`tissia-ai`)
 
 1. **Enriquecimento de `POST /v1/glosas/recurso` (`SPK-02`) com a Tabela 38 comentada (`src/tiss/_data/glosas.json`):**
    - O projeto `tiss` possui os **470 motivos oficiais da Tabela 38 da ANS** (competência `2026-09`) mapeados em 19 grupos de prefixo (`10` elegibilidade, `12` cadastro prestador, `14` autorização, `17` cobrança/cálculo, `18` procedimento/auditoria clínica, `28` pacote, `50` erro de estrutura XSD), cada um com uma **orientação processual determinística** de quais documentos anexar ao recurso.
-   - **Ação sugerida no Spike:** Ingerir os 470 registros de `glosas.json` na base do `tissia-ai` para que o endpoint de Recurso de Glosa (`SPK-02-recurso-de-glosa.md`) combine a justificativa clínica (DUT + evolução) com a diretriz administrativa exata do grupo da Tabela 38.
+   - **Ação sugerida na Tissia AI:** Ingerir os 470 registros de `glosas.json` na base do `tissia-ai` para que o endpoint de Recurso de Glosa (`SPK-02-recurso-de-glosa.md`) combine a justificativa clínica (DUT + evolução) com a diretriz administrativa exata do grupo da Tabela 38.
 2. **Prior Estatístico Real por Operadora na Predição de Risco (`RFC-008`) via Painel de Glosas ANS (`src/tiss/operadoras/_data/indicadores.json`):**
    - O arquivo `indicadores.json` traz a série histórica oficial da ANS (2019 a 2025) para **853 operadoras** (indexadas por `registro_ans`), contendo: `% glosa_inicial`, `% glosa_final`, `tempo_medio_pagamento` (dias) e `% guias_sem_retorno`.
-   - **Ação sugerida no Spike:** Incorporar `indicadores.json` ao cálculo de `risco_glosa` (`RFC-008`) para calibrar o risco base pelo `registro_ans` da operadora mesmo quando a clínica ainda está em *cold start* (sem histórico próprio de retornos).
+   - **Ação sugerida na Tissia AI:** Incorporar `indicadores.json` ao cálculo de `risco_glosa` (`RFC-008`) para calibrar o risco base pelo `registro_ans` da operadora mesmo quando a clínica ainda está em *cold start* (sem histórico próprio de retornos).
 3. **Auditoria de Preço Unitário via Referência D-TISS (`src/tiss/referencia/`):**
    - O módulo `tiss.referencia` consulta os percentis `P25`, `P50` e `P75` pagos pelas operadoras por UF e código TUSS (dados abertos D-TISS da ANS), permitindo alertar quando o valor orçado na guia diverge drasticamente da mediana regional.
 

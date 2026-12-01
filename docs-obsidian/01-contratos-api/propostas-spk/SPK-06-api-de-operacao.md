@@ -17,18 +17,18 @@ origem: tissia/docs/spike/SPK-06-api-de-operacao.md
 
 ## Objetivo
 
-Dar à equipe interna uma API para observar e operar a Spike sem acesso ao banco, sem script em produção e sem misturar com a `/v1` dos integradores.
+Dar à equipe interna uma API para observar e operar o Tissia AI sem acesso ao banco, sem script em produção e sem misturar com a `/v1` dos integradores.
 
 ## Motivação
 
 - Hoje integradores e clínicas são criados por script (`criar_integrador.py`, `configurar_clinica.py`), e o relatório do piloto também (`relatorio_piloto.py`). Operar em produção = shell com credencial de banco.
-- O backoffice (PRD-003) não pode ler o banco da Spike (neutralidade, PRD-002 §4).
-- Regras, bases e prompts já são versionados em git (Spike ADR-0006/0009). A operação precisa **ver** o estado em produção e acionar mudanças reversíveis, não editar conteúdo.
+- O backoffice (PRD-003) não pode ler o banco do Tissia AI (neutralidade, PRD-002 §4).
+- Regras, bases e prompts já são versionados em git (Tissia AI ADR-IA-0006/0009). A operação precisa **ver** o estado em produção e acionar mudanças reversíveis, não editar conteúdo.
 
 ## Contrato proposto
 
 - Prefixo `/ops/v1`, documentado num OpenAPI **separado** do `/v1` público e não publicado para integradores.
-- Autenticação: JWT do realm da equipe (`tissia-equipe-<amb>`), audiência `spike-operacao`, validado por JWKS. Papéis no claim `papeis`. API key de integrador → 401.
+- Autenticação: JWT do realm da equipe (`tissia-equipe-<amb>`), audiência `tissia-ai-operacao`, validado por JWKS. Papéis no claim `papeis`. API key de integrador → 401.
 - Toda rota grava `ops_auditoria` (ator `sub`, ação, alvo, antes/depois).
 - Somente leitura, exceto onde indicado.
 
@@ -43,13 +43,13 @@ Dar à equipe interna uma API para observar e operar a Spike sem acesso ao banco
 | `GET /ops/v1/roteamento` · `PUT /ops/v1/roteamento` | Percentual por provedor e cadeia de fallback (escrita com `aprovacao_ref`) | eng_ia |
 | `GET /ops/v1/prompts`, `GET /ops/v1/prompts/{familia}/diff?de=&para=` | Versões em git, estado por ambiente, resultado do portão | eng_ia, curadoria |
 | `POST /ops/v1/prompts/{familia}/canario` | Promove a canário uma versão **aprovada no portão** (escrita) | eng_ia |
-| `GET /ops/v1/avaliacoes` | Resultados do harness (Spike RFC-005) | eng_ia, curadoria |
+| `GET /ops/v1/avaliacoes` | Resultados do harness (Tissia AI RFC-IA-005) | eng_ia, curadoria |
 | `GET /ops/v1/bases`, `GET /ops/v1/bases/{versao}/diff` | `MANIFEST`, diff resumido entre versões | curadoria, dir_medica |
 | `GET /ops/v1/regras?fonte=` | Regras carregadas, casos de teste, impacto estimado | curadoria |
 | `GET /ops/v1/feedback/agregado?de=&ate=` | Aceite, edição e rejeição por tipo de alerta e regra | eng_ia, curadoria |
 | `GET /ops/v1/risco/calibracao` | Curva de calibração e versões do modelo | eng_ia |
 
-## Impacto na Spike
+## Impacto no Tissia AI
 
 - Módulo `app/api/ops.py` com dependência de autenticação JWT (nova; hoje só existe API key).
 - `ops_auditoria` (aditiva).

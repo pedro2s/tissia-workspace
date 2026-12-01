@@ -44,7 +44,7 @@ Corrigir duas premissas do fechamento automático de guias consolidadas após `t
   - `ProntuarioService.fechar`:
     - Filtra apenas `pedidos.filter(p => p.destino === 'execucao_unidade')` para compor a `sp_sadt` faturável enviada a `FaturamentoService.gerarGuiasDoAtendimento`.
     - Se houver apenas pedidos `solicitacao_externa` em atendimento de convênio (e a consulta for cobrável): gera **somente a Guia de Consulta** para faturamento da clínica, além do documento/guia de solicitação externa para impressão pelo paciente (`RF-FAT-13`).
-    - Análise da Spike (`POST /atendimentos/:id/analisar` e `/sugestoes-ia`) continua avaliando também os pedidos `solicitacao_externa` para apoiar o médico com Campo 23 e DUT sem erros, registrando em metadados que a guia faturável da clínica conterá apenas os itens `execucao_unidade`.
+    - Análise da Tissia AI (`POST /atendimentos/:id/analisar` e `/sugestoes-ia`) continua avaliando também os pedidos `solicitacao_externa` para apoiar o médico com Campo 23 e DUT sem erros, registrando em metadados que a guia faturável da clínica conterá apenas os itens `execucao_unidade`.
 - **Fatia 2 — Regra de janela de retorno:**
   - Migração aditiva em `contratos`: `dias_retorno smallint CHECK (dias_retorno IS NULL OR dias_retorno BETWEEN 0 AND 180)`.
   - Campo configurável em `Contratos.tsx` e `NovoContrato.tsx` ("Janela de retorno sem cobrança (dias)").

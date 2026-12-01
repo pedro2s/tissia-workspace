@@ -21,7 +21,7 @@ Trazer o p95 de `POST /v1/guias/analisar` para ≤ 5 s com IA real, sem perder a
 
 ## Medição (09/11/2026, `pnpm --filter @pep/api medir:latencia`)
 
-Mesmo adapter do PEP, Spike local com `IA_PROVEDOR=vertex`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `IA_TIMEOUT_S=10.0`, casos sintéticos de Ortopedia (RM + artroscopia) e Cardiologia (MAPA), `guia_ref` novo a cada rodada, sequencial.
+Mesmo adapter do PEP, Tissia AI local com `IA_PROVEDOR=vertex`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `IA_TIMEOUT_S=10.0`, casos sintéticos de Ortopedia (RM + artroscopia) e Cardiologia (MAPA), `guia_ref` novo a cada rodada, sequencial.
 
 | Opções enviadas | n | p50 | p95 | máx |
 | :--- | :--- | :--- | :--- | :--- |
@@ -38,10 +38,10 @@ Conclusões: o gate **não** é atendido com as opções completas; as regras e 
 
 ## Do lado do PEP (já feito)
 
-- **Análise em duas fases** (09/11/2026): o PEP chama `analisar` primeiro só com regras + DUT (`gerar_justificativa` e `sugerir_codigos` desligados; p95 2,6 s) e, em segundo plano, com tudo ligado (p95 7,6 s), atualizando a mesma análise. O gate de 5 s passa a valer para a 1ª fase. O custo: duas chamadas ao modelo por análise e a DUT é calculada duas vezes; a proposta (1) acima (paralelizar dentro da Spike) ou (2) (resposta progressiva com o mesmo `analise_id`) eliminaria essa duplicação.
+- **Análise em duas fases** (09/11/2026): o PEP chama `analisar` primeiro só com regras + DUT (`gerar_justificativa` e `sugerir_codigos` desligados; p95 2,6 s) e, em segundo plano, com tudo ligado (p95 7,6 s), atualizando a mesma análise. O gate de 5 s passa a valer para a 1ª fase. O custo: duas chamadas ao modelo por análise e a DUT é calculada duas vezes; a proposta (1) acima (paralelizar dentro do Tissia AI) ou (2) (resposta progressiva com o mesmo `analise_id`) eliminaria essa duplicação.
 
 - Medição reprodutível: `pnpm --filter @pep/api medir:latencia [rodadas] [basica]` (sai com código 1 se p95 > 5 s).
-- Circuit breaker: Spike lenta ou fora do ar vira "análise parcial" sem travar o atendimento ([[RFC-PEP-005-spike-adapter|RFC-PEP-005]]).
+- Circuit breaker: Tissia AI lenta ou fora do ar vira "análise parcial" sem travar o atendimento ([[RFC-PEP-005-spike-adapter|RFC-PEP-005]]).
 
 ## Decisões a tomar
 

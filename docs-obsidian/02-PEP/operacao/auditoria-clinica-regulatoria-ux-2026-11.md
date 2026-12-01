@@ -116,7 +116,7 @@ O plano foi organizado para eliminar primeiro os **bloqueantes legais e de segur
 2. **Alinhamento *Contract-First* entre `PEP` e `tissia-ia`:**
    - Consolidar [[SPK-14-sugestao-de-codigos-e-indicacao-a-partir-da-evolucao|SPK-14]] (sugestão de códigos TUSS/CID e indicação clínica a partir da evolução com metadados de rastreabilidade).
    - Consolidar [[SPK-15-metadados-modelo-resumo-soap-e-tabelas-tuss-despesas|SPK-15]] (metadados de modelo/versão de prompt na resposta da IA, endpoint aditivo de resumo ao paciente a partir de SOAP sem escuta e catálogo TUSS para tabelas 18/19/20).
-   - Validar compatibilidade aditiva contra `projetos/tissia-ia/tests/snapshots/openapi_v1.json` (sem quebrar `extra="forbid"`).
+   - Validar compatibilidade aditiva contra `projetos/tissia-ai/tests/snapshots/openapi_v1.json` (sem quebrar `extra="forbid"`).
 
 ---
 

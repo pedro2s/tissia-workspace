@@ -25,7 +25,7 @@ aliases:
 > **Veredito original de 16/11/2026, preservado como histórico.** Estado atual na [[#6. Atualização de 19/11/2026|seção 6]].
 
 - **Status:** `NÃO PRONTO`
-- **Resumo Executivo:** A base de código central (`projetos/PEP` e `projetos/tissia-ia`) está madura em domínio, contratos e segurança lógica — `pnpm typecheck` (5/5 pacotes), `pnpm deps` (0 violações em 172 módulos) e `ruff check` passam limpos, com guardas rígidas de `NODE_ENV=production` em `apps/api/src/comum/config.ts` e proteção anti-PII/SSRF. Entretanto, faltam peças críticas de produção no `PEP` (Dockerfiles e CI de deploy, CORS na API principal, consumidor de `TenantProvisionado` e âncora de auditoria persistente fora do disco local) e ajuste no deploy do `tissia-ia` (que atualmente sobe sem `IA_PROVEDOR=vertex`).
+- **Resumo Executivo:** A base de código central (`projetos/PEP` e `projetos/tissia-ai`) está madura em domínio, contratos e segurança lógica — `pnpm typecheck` (5/5 pacotes), `pnpm deps` (0 violações em 172 módulos) e `ruff check` passam limpos, com guardas rígidas de `NODE_ENV=production` em `apps/api/src/comum/config.ts` e proteção anti-PII/SSRF. Entretanto, faltam peças críticas de produção no `PEP` (Dockerfiles e CI de deploy, CORS na API principal, consumidor de `TenantProvisionado` e âncora de auditoria persistente fora do disco local) e ajuste no deploy do `tissia-ia` (que atualmente sobe sem `IA_PROVEDOR=vertex`).
 
 ---
 
@@ -45,14 +45,14 @@ flowchart LR
 
 ### Regras Gerais Obrigatórias para Todos os Agentes
 - Seguir estritamente o protocolo em `AGENTS.md` na raiz do workspace (domínio, comentários e commits em `pt-BR`).
-- **Nunca** modificar arquivos em `referencias/` ou `projetos/tissia-ia/.docs/`.
+- **Nunca** modificar arquivos em `referencias/` ou `projetos/tissia-ai/.docs/`.
 - **Não** alterar contratos HTTP `v1` entre `PEP` e `tissia-ia` sem consultar [[manual-integracao-tissia-ia-v1]] e [[mapeamento-pep-tissia-ia]].
 - Cada agente trabalha em sua própria frente e valida com os comandos do respectivo repositório antes de encerrar.
 
 ---
 
 ### Frente A — `tissia-ia`: IA Real no Deploy, `/readyz` e Segurança HTTP
-- **Repositório:** `projetos/tissia-ia`
+- **Repositório:** `projetos/tissia-ai`
 - **Prioridade:** `P0` + `P1`
 - **Arquivos-alvo:**
   - `.github/workflows/ci.yml`
@@ -157,8 +157,8 @@ flowchart LR
 ## 3. Pendências de Dia 1 Adicionais (P1 — Monitorar nas primeiras 48h)
 
 - **Rate limit e jobs em memória no `tissia-ia` e `backoffice.ts`:**
-  - `TokenBucketLimiter` (`projetos/tissia-ia/app/uso.py:30-73`) e `criarRateLimit` (`projetos/PEP/apps/api/src/backoffice.ts:16-40`) operam em memória local do processo; em múltiplas réplicas o limite é por instância.
-  - Jobs assíncronos (`SPK-03`) em `projetos/tissia-ia/app/jobs.py` usam `BackgroundTasks` no processo HTTP; manter `min-instances >= 1` no Cloud Run em produção (como já configurado em `ci.yml:124`) e evitar escalar a zero com jobs em andamento.
+  - `TokenBucketLimiter` (`projetos/tissia-ai/app/uso.py:30-73`) e `criarRateLimit` (`projetos/PEP/apps/api/src/backoffice.ts:16-40`) operam em memória local do processo; em múltiplas réplicas o limite é por instância.
+  - Jobs assíncronos (`SPK-03`) em `projetos/tissia-ai/app/jobs.py` usam `BackgroundTasks` no processo HTTP; manter `min-instances >= 1` no Cloud Run em produção (como já configurado em `ci.yml:124`) e evitar escalar a zero com jobs em andamento.
 
 ---
 
@@ -166,7 +166,7 @@ flowchart LR
 
 1. **Módulos reservados sem domínio implementado (`AssinaturaModule` e `IntegracoesModule`)** — `apps/api/src/modulos/assinatura/assinatura.module.ts` e `apps/api/src/modulos/integracoes/integracoes.module.ts` (ICP-Brasil é P2 e integrações externas são P3).
 2. **Streaming WebSocket do Scribe (Etapa 2 da [[SPK-04-requisitos-do-scribe|SPK-04]])** — Manter transcrição por trechos HTTP (~12 s), já validada para o piloto ([[ADR-PEP-0025-decisoes-scribe-e-ops-tissia-ai|ADR-PEP-0025]]).
-3. **Telas de operação da Spike no Backoffice (`B2`, telas 06–17)** — `apps/backoffice/src/App.tsx:31-43` permanece estático até > 10 clínicas ou 1º integrador externo.
+3. **Telas de operação do Tissia AI no Backoffice (`B2`, telas 06–17)** — `apps/backoffice/src/App.tsx:31-43` permanece estático até > 10 clínicas ou 1º integrador externo.
 4. **Lembretes por WhatsApp e importadores de concorrentes** — Ações inertes de prévia em `Agenda.tsx` e `Pacientes.tsx` não bloqueiam o MVP.
 5. **Migração de `TokenBucketLimiter` para Redis** — Só necessária quando houver múltiplos integradores externos de alto volume no `tissia-ia`.
 
@@ -174,7 +174,7 @@ flowchart LR
 
 ## 5. Checklist Consolidado de Verificação (Gate Pré-Deploy)
 
-- [ ] `projetos/tissia-ia`: `uv run ruff check . && uv run ruff format --check . && uv run pytest`
+- [ ] `projetos/tissia-ai`: `uv run ruff check . && uv run ruff format --check . && uv run pytest`
 - [ ] `projetos/PEP`: `pnpm typecheck && pnpm deps && pnpm build && pnpm test`
 - [ ] Conferência de ambiente em `staging` (`NODE_ENV=production`, `AUTH_MODE=oidc`, `IA_PROVEDOR=vertex`, `OPS_HABILITADO=true/false`, secrets no Secret Manager)
 - [ ] Smoke test ponta a ponta: Login Keycloak + MFA → Atendimento → Análise `tissia-ia` com Gemini real → Fechamento de guia → Auditoria selada com âncora persistente.
