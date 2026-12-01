@@ -25,16 +25,16 @@ Este documento conecta a documentação de contratos em `01-contratos-api/` aos 
 | [[mapeamento-pep-tissia-ia\|Mapeamento PEP ↔ Tissia IA]] | Como o `SpikeAdapter` do PEP traduz entidades de domínio para os endpoints da API `v1` e lista inconsistências | `ecossistema` |
 | [[validacao-integracao-tissia-ia\|Validação de Integração]] | Roteiro de validação ponta a ponta da integração | `tissia-ia` |
 | [[ensaios-postman-api-v1\|Ensaios Postman API v1]] | Cenários de chamada e verificação manual dos endpoints `v1` | `tissia-ia` |
-| [[MOC-Index#01 — Contratos de API e Propostas SPK\|Propostas SPK (01..13)]] | Lacunas de contrato levantadas pelo PEP que evoluem para `RFC-IA-*` | `ecossistema` |
+| [[MOC-Index#01 — Contratos de API e Propostas SPK\|Propostas SPK (01..15)]] | Lacunas de contrato levantadas pelo PEP que evoluem para `RFC-IA-*` | `ecossistema` |
 
 ## 2. Onde Moram os Contratos no Código
 
 ### 2.1 Lado Servidor (`projetos/tissia-ia`)
 - **Schemas Pydantic v2 (`extra="forbid"`):** `projetos/tissia-ia/app/schemas.py`
 - **Rotas FastAPI (`v1` e operação interna `/ops/v1`):**
-  - `projetos/tissia-ia/app/api/guias.py` (`POST /v1/guias/analisar`)
+  - `projetos/tissia-ia/app/api/guias.py` (`POST /v1/guias/analisar`, `POST /v1/guias/sugerir`, `POST /v1/guias/sugerir/{id}/feedback`)
   - `projetos/tissia-ia/app/api/analises.py` (`POST /v1/analises/{id}/feedback`)
-  - `projetos/tissia-ia/app/api/consultas.py` (`POST /v1/consultas/transcrever`, `estruturar`, `estruturacoes/{id}/feedback`)
+  - `projetos/tissia-ia/app/api/consultas.py` (`POST /v1/consultas/transcrever`, `estruturar`, `estruturacoes/{id}/feedback`, `resumo-paciente`, `sugerir-documentos`)
   - `projetos/tissia-ia/app/api/desfechos.py` (`POST /v1/desfechos`, `/v1/analises/{id}/desfecho`)
   - `projetos/tissia-ia/app/api/preditivo.py` (`POST /v1/tiss/lotes/ingerir`, `/contratos/auditar`, `/guias/esquecidas`)
   - `projetos/tissia-ia/app/api/catalogos.py` (`GET /v1/catalogos/tuss`, `/tuss/{codigo}`, `/cid`, `/cid/{codigo}`)
