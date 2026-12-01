@@ -24,8 +24,7 @@ tissia-workspace/
 │   └── tissia-ai/            # -> /home/pedro/dev/pedro/tissia-ai (Motor de IA FastAPI)
 └── referencias/              # Projetos e tabelas de referência (READ-ONLY ESTRITO)
     ├── tiss/                 # -> /home/pedro/dev/pedro/tiss (Biblioteca/MCP/CLI e schemas TISS/ANS)
-    ├── tissia-ai-tunning/    # -> /home/pedro/dev/pedro/tissia-ai-tunning (Tabelas TUSS/ANS e XSDs TISS v4.03.00)
-    └── pep-medscribe-api-legado/ # -> /home/pedro/dev/pedro/pep-medscribe-api (API NestJS legada arquivada)
+    └── tissia-ai-tunning/    # -> /home/pedro/dev/pedro/tissia-ai-tunning (Tabelas TUSS/ANS e XSDs TISS v4.03.00)
 ```
 
 > **Observação:** Os diretórios dentro de `projetos/` e `referencias/` são *symlinks* para os repositórios Git irmãos locais. Os diretórios em `referencias/` e `projetos/tissia-ai/.docs/` são estritamente **somente leitura (`Read-Only`)**.
