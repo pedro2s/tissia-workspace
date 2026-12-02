@@ -77,7 +77,7 @@ Toda chamada passa pelo módulo `tissia-ai` (`TissiaAiClient` / `TissiaAiService
 | `clinica_ref` | `Unidade.id` | Ver 3.1 |
 | `guia_ref` | `Guia.id` | Mesmo valor em toda revisão |
 | `tipo_guia` | `Guia.tipo` (`consulta`, `sp_sadt`, `internacao`) | `internacao` só a partir da P3 |
-| `operadora.registro_ans` | `Beneficiario.operadora.registro_ans` | Só o registro ANS |
+| `operadora.registro_ans` | `Beneficiario.operadora.registro_ans` | Só o registro ANS. Atendimento **particular**: omitir `operadora` ou enviar `registro_ans: "particular"` (o motor então executa só as validações clínicas universais, sem regras TISS/DUT de convênio) |
 | `especialidade` | `Profissional.especialidade` do atendimento | Texto em minúsculas (`ortopedia`, `cardiologia`), até 64 |
 | `paciente.ref` | `vinculos_tissia_ai` | Ver 3.1 |
 | `paciente.sexo` | `Paciente.sexo_tiss` (`M`, `F`, `I`) | Sexo do cadastro TISS, não identidade de gênero |
