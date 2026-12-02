@@ -125,6 +125,7 @@ Mapa de Conteúdo (_Map of Content_) central do Workspace Unificado Tissia — *
 ### Operação, Planos e Marca (`PEP`)
 
 - [[auditoria-clinica-regulatoria-ux-2026-11|Auditoria Clínica, Regulatória e UX (Nov/2026) — Diagnóstico e Roadmap de Evolução]]
+- [[checklist-go-live-producao-e-ativacao-clinicas|Checklist de Go-Live — Primeiro Deploy em Produção e Ativação de Clínicas]]
 - [[release-plan-pep|Release Plan do PEP]]
 - [[test-plan-pep|Test Plan do PEP]]
 - [[demo|Ambiente de Demonstração (Docker Compose + Caddy)]]
